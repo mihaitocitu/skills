@@ -37,6 +37,17 @@ A skill is a folder of instructions that teaches Claude a workflow. Once it's ad
 
 Full details: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
 
+### Using Claude Code?
+
+Copy the skill's whole folder into your personal skills folder. Its `assets/` and `references/` files are needed too, so don't take `SKILL.md` alone.
+
+```bash
+git clone https://github.com/mihaitocitu/skills.git
+cp -r skills/design-kickoff ~/.claude/skills/
+```
+
+To share it with a team inside one project, copy it to the project's `.claude/skills/` folder instead.
+
 ## Repo layout
 
 | Folder | What's in it |
