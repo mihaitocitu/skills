@@ -1,2 +1,53 @@
-# skills
-Claude skills for designers
+<div align="center">
+
+# Claude skills for designers
+
+**Skills I build to bring AI into the design process. Free to use and adapt.**
+
+By [Mihai Tocitu](https://mihaitocitu.ca/), product designer · AI-native enterprise UX · Montreal
+
+[Portfolio](https://mihaitocitu.ca/) · [LinkedIn](https://www.linkedin.com/in/mihaitocitu/)
+
+</div>
+
+---
+
+👋 **Hi, welcome to my GitHub.** I design AI-native tools for large enterprises, and along the way I build Claude skills that speed up my own design work: setting up projects, documenting decisions, and turning ideas into prototypes. The ones that can help any designer, I share here.
+
+> AI speeds up the thinking and making around design. **You keep the judgment, the contact with real users, and the decisions.**
+
+## Skills
+
+| Skill | What it does | |
+|---|---|---|
+| **[/design-kickoff](design-kickoff/)** | A first-day guide for designers bringing AI into their process. A short form sets up a Claude Project with your project's context, links and working rules, then gives you starter prompts for your design phase. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/design-kickoff.skill) |
+
+More are coming. ⭐ Star the repo to follow along.
+
+## What's a skill?
+
+A skill is a folder of instructions that teaches Claude a workflow. Once it's added, Claude uses it whenever it fits, or when you call it by name, like `/design-kickoff`.
+
+## Install a skill
+
+1. Download its `.skill` file from the table above. It's a ZIP of the skill's folder.
+2. In Claude, go to **Customize → Skills**, click **+**, then **Create skill → Upload a skill**, and choose the file.
+3. Make sure **Code execution and file creation** is on under **Settings → Capabilities**.
+4. In a new chat, type the skill's name, like `/design-kickoff`.
+
+Full details: [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
+
+## Repo layout
+
+| Folder | What's in it |
+|---|---|
+| `design-kickoff/` | The skill, readable file by file: start with its README, then `SKILL.md` |
+| `design-kickoff.skill` | The ready-to-upload file for that skill |
+
+---
+
+<div align="center">
+
+Feedback, ideas or a skill you'd like to see? Reach me on [LinkedIn](https://www.linkedin.com/in/mihaitocitu/).
+
+</div>

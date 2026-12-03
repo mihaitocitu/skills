@@ -1,0 +1,60 @@
+<style>
+.kj{display:flex;flex-direction:column;gap:22px;padding:28px 28px 24px;border:0.5px solid color-mix(in srgb,var(--border),var(--border-strong));border-radius:16px;background:var(--surface-2)}@media (max-width:480px){.kj{padding:20px 16px}}
+.kj-h{display:flex;flex-direction:column;gap:6px}.kj-t{margin:0;font-size:18px;font-weight:500;color:var(--text-primary)}.kj-s{margin:0;font-size:14px;line-height:1.55;color:var(--text-secondary)}
+.kj-steps{display:flex;flex-direction:column;gap:12px}
+.kj-step{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:12px;background:var(--bg-neutral)}
+.kj-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;background:var(--surface-2);color:var(--text-primary);font-size:13px;font-weight:500}
+.kj-b{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}.kj-st{font-size:15px;font-weight:500;color:var(--text-primary)}.kj-sd{font-size:13px;line-height:1.55;color:var(--text-secondary)}
+.kj-p{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}.kj-pl{display:block;font-size:12px;color:var(--text-muted);margin-bottom:3px}.kj-pt{flex:1;font-size:14px;line-height:1.5;color:var(--text-primary)}
+.kj .kj-copy{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;font-size:12px;border:1px solid var(--border-stronger) !important;border-radius:var(--radius);background:var(--surface-2) !important;cursor:pointer}.kj .kj-copy:hover,.kj .kj-copy.done{border-color:var(--text-primary) !important}.kj .kj-copy.done i{color:var(--text-success)}
+.kj-links{display:flex;flex-wrap:wrap;gap:8px}.kj-links a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;color:var(--text-primary);text-decoration:none;border:1px solid var(--border-stronger);border-radius:var(--radius);background:var(--surface-2)}.kj-links a:hover{border-color:var(--text-primary)}.kj-links a i{font-size:14px;color:var(--text-secondary)}
+.kj-sub{font-size:13px;font-weight:500;color:var(--text-primary);margin-top:2px}
+.kj-hab{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kj-hb{display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:12px;background:var(--bg-neutral)}.kj-hb i{font-size:18px;color:var(--text-secondary)}.kj-hbt{font-size:13px;font-weight:500;color:var(--text-primary)}.kj-hbs{font-size:12px;line-height:1.45;color:var(--text-muted)}
+.kj-end{font-size:13px;line-height:1.55;color:var(--text-secondary);padding-top:16px;border-top:0.5px solid var(--border)}
+</style>
+<h2 class="sr-only">A four-step guide to a first design project with Claude, with prompts to copy and four habits.</h2>
+<div class="kj" id="kj">
+<div class="kj-h"><p class="kj-t">Your first project: {{PROJECT}}</p><p class="kj-s">Finish one small loop: make a prototype, write down what you did, and see it live. Your Project guides you one step at a time. Copy each prompt into a new chat in the Project.</p></div>
+<div class="kj-steps">
+<div class="kj-step"><span class="kj-n">1</span><div class="kj-b"><span class="kj-st">Set up your places</span><span class="kj-sd">A Drive folder for your notes and a GitHub repository for your prototypes.</span>
+<span class="kj-sub" data-if="drive-missing">Project folder</span>
+<span class="kj-sd" data-if="drive-missing">A connector is a one-time link between Claude and one of your apps.</span>
+<div class="kj-links" data-if="drive-missing"><a href="https://drive.google.com"><i class="ti ti-brand-google-drive" aria-hidden="true"></i>Create a Drive folder</a><a href="https://claude.com/connectors/google-drive"><i class="ti ti-plug" aria-hidden="true"></i>Connect Google Drive</a></div>
+<span class="kj-sub" data-if="github-missing">Prototype home</span>
+<div class="kj-links" data-if="github-missing"><a href="https://github.com/signup"><i class="ti ti-brand-github" aria-hidden="true"></i>Create a GitHub account</a><a href="https://docs.github.com/en/repositories/creating-and-managing-repositories/quickstart-for-repositories"><i class="ti ti-folder-plus" aria-hidden="true"></i>Create a repository</a></div>
+<span class="kj-sd" data-if="both-set">Both are set. Make sure Google Drive is connected to Claude. The first time Claude saves to GitHub, it walks you through a one-time access setup.</span>
+</div></div>
+<div class="kj-step"><span class="kj-n">2</span><div class="kj-b"><span class="kj-st">Make your first prototype</span><span class="kj-sd">Pick one way to start, then ask for changes the way you'd give a colleague feedback.</span>
+<div class="kj-p" data-if="figma-given"><span class="kj-pt"><span class="kj-pl">From your Figma file</span>Turn this Figma frame into a clickable HTML prototype: [paste the frame's link]</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+<div class="kj-p"><span class="kj-pt"><span class="kj-pl">From a description</span>Design a simple clickable prototype of [a sign-up flow for a plant-care app], with realistic sample content.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+<div class="kj-p" data-if="figma-missing"><span class="kj-pt"><span class="kj-pl">From Figma screens</span>Turn this Figma frame into a clickable HTML prototype: [paste the frame's link]</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+</div></div>
+<div class="kj-step"><span class="kj-n">3</span><div class="kj-b"><span class="kj-st">Write down what you did</span><span class="kj-sd">Claude saves a progress doc in your project folder.</span>
+<div class="kj-p"><span class="kj-pt">Create a Google Doc in my project folder called '{{PROJECT}} progress and decisions'. Include what we've done so far, the design decisions we made, and why.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+</div></div>
+<div class="kj-step"><span class="kj-n">4</span><div class="kj-b"><span class="kj-st">See it live</span><span class="kj-sd">The first time, Claude walks you through creating a GitHub access token and pasting it in the chat. Then it saves your prototype, turns on the live link and gives it to you. It can take up to 10 minutes to appear the first time.</span>
+<div class="kj-p"><span class="kj-pt">Commit this prototype to my GitHub repository so I can see it live.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+</div></div>
+</div>
+<div class="kj-h"><p class="kj-t" style="font-size:16px">Four habits that make AI more useful</p></div>
+<div class="kj-hab">
+<div class="kj-hb"><i class="ti ti-info-circle" aria-hidden="true"></i><span class="kj-hbt">Give context</span><span class="kj-hbs">Say who it's for, what it's for and what good looks like.</span></div>
+<div class="kj-hb"><i class="ti ti-pencil" aria-hidden="true"></i><span class="kj-hbt">Treat answers as drafts</span><span class="kj-hbs">Reply with what to change, like feedback to a colleague.</span></div>
+<div class="kj-hb"><i class="ti ti-search" aria-hidden="true"></i><span class="kj-hbt">Check its work</span><span class="kj-hbs">Verify facts, numbers and anything that goes to a client.</span></div>
+<div class="kj-hb"><i class="ti ti-users" aria-hidden="true"></i><span class="kj-hbt">Keep real users real</span><span class="kj-hbs">Use Claude to prepare and make sense of research, not replace it.</span></div>
+</div>
+<div class="kj-end">Once this loop feels easy, rerun /design-kickoff and pick "Use it regularly" to set up the full design process.</div>
+</div>
+<script>
+(function(){
+document.querySelectorAll('#kj .kj-copy').forEach(function(b){
+  b.addEventListener('click',function(){
+    var t=b.parentNode.querySelector('.kj-pt').cloneNode(true);var l=t.querySelector('.kj-pl');if(l)l.remove();
+    var text=t.textContent.trim();
+    function ok(){b.classList.add('done');b.innerHTML='<i class="ti ti-check" aria-hidden="true"></i>Copied';setTimeout(function(){b.classList.remove('done');b.innerHTML='<i class="ti ti-copy" aria-hidden="true"></i>Copy';},1800);}
+    function fallback(){var a=document.createElement('textarea');a.value=text;a.style.position='absolute';a.style.left='-9999px';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}a.remove();}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fallback);}else{fallback();}
+  });
+});
+})();
+</script>
