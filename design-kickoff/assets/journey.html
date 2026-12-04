@@ -6,7 +6,8 @@
 .kj-n{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:13px;background:var(--surface-2);color:var(--text-primary);font-size:13px;font-weight:500}
 .kj-b{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1}.kj-st{font-size:15px;font-weight:500;color:var(--text-primary)}.kj-sd{font-size:13px;line-height:1.55;color:var(--text-secondary)}
 .kj-p{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--radius);background:var(--surface-2)}.kj-pl{display:block;font-size:12px;color:var(--text-muted);margin-bottom:3px}.kj-pt{flex:1;font-size:14px;line-height:1.5;color:var(--text-primary)}
-.kj .kj-copy{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;font-size:12px;border:1px solid var(--border-stronger) !important;border-radius:var(--radius);background:var(--surface-2) !important;cursor:pointer}.kj .kj-copy:hover,.kj .kj-copy.done{border-color:var(--text-primary) !important}.kj .kj-copy.done i{color:var(--text-success)}
+.kj .kj-copy,.kj .kj-more{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;font-size:12px;border:1px solid var(--border-stronger) !important;border-radius:var(--radius);background:var(--surface-2) !important;cursor:pointer}.kj .kj-copy:hover,.kj .kj-copy.done,.kj .kj-more:hover{border-color:var(--text-primary) !important}.kj .kj-copy.done i{color:var(--text-success)}.kj .kj-more{align-self:flex-start}
+.kj-extra{display:none;flex-direction:column;gap:10px}.kj-extra.open{display:flex}
 .kj-links{display:flex;flex-wrap:wrap;gap:8px}.kj-links a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;color:var(--text-primary);text-decoration:none;border:1px solid var(--border-stronger);border-radius:var(--radius);background:var(--surface-2)}.kj-links a:hover{border-color:var(--text-primary)}.kj-links a i{font-size:14px;color:var(--text-secondary)}
 .kj-sub{font-size:13px;font-weight:500;color:var(--text-primary);margin-top:2px}
 .kj-hab{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.kj-hb{display:flex;flex-direction:column;gap:5px;padding:14px;border-radius:12px;background:var(--bg-neutral)}.kj-hb i{font-size:18px;color:var(--text-secondary)}.kj-hbt{font-size:13px;font-weight:500;color:var(--text-primary)}.kj-hbs{font-size:12px;line-height:1.45;color:var(--text-muted)}
@@ -28,6 +29,12 @@
 <div class="kj-p" data-if="figma-given"><span class="kj-pt"><span class="kj-pl">From your Figma file</span>Turn this Figma frame into a clickable HTML prototype: [paste the frame's link]</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
 <div class="kj-p"><span class="kj-pt"><span class="kj-pl">From a description</span>Design a simple clickable prototype of [a sign-up flow for a plant-care app], with realistic sample content.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
 <div class="kj-p" data-if="figma-missing"><span class="kj-pt"><span class="kj-pl">From Figma screens</span>Turn this Figma frame into a clickable HTML prototype: [paste the frame's link]</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+<div class="kj-p"><span class="kj-pt"><span class="kj-pl">Dashboard</span>Design a simple dashboard using Tailwind components.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+<div class="kj-extra" id="kj-extra">
+<div class="kj-p"><span class="kj-pt"><span class="kj-pl">Mobile login</span>Design a mobile login form.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+<div class="kj-p"><span class="kj-pt"><span class="kj-pl">Website</span>Design a simple website for a [service] company.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
+</div>
+<button type="button" class="kj-more" id="kj-more" aria-expanded="false" aria-controls="kj-extra"><i class="ti ti-chevron-down" aria-hidden="true"></i>More examples</button>
 </div></div>
 <div class="kj-step"><span class="kj-n">3</span><div class="kj-b"><span class="kj-st">Write down what you did</span><span class="kj-sd">Claude saves a progress doc in your project folder.</span>
 <div class="kj-p"><span class="kj-pt">Create a Google Doc in my project folder called '{{PROJECT}} progress and decisions'. Include what we've done so far, the design decisions we made, and why.</span><button type="button" class="kj-copy"><i class="ti ti-copy" aria-hidden="true"></i>Copy</button></div>
@@ -47,6 +54,8 @@
 </div>
 <script>
 (function(){
+var more=document.getElementById('kj-more'),extra=document.getElementById('kj-extra');
+more.addEventListener('click',function(){var open=extra.classList.toggle('open');more.setAttribute('aria-expanded',open?'true':'false');more.innerHTML=open?'<i class="ti ti-chevron-up" aria-hidden="true"></i>Fewer examples':'<i class="ti ti-chevron-down" aria-hidden="true"></i>More examples';});
 document.querySelectorAll('#kj .kj-copy').forEach(function(b){
   b.addEventListener('click',function(){
     var t=b.parentNode.querySelector('.kj-pt').cloneNode(true);var l=t.querySelector('.kj-pl');if(l)l.remove();

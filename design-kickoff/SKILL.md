@@ -133,7 +133,7 @@ Keep this reply scannable, in this order:
    - **Simple path:** show the first-project card. Silently load the Visualizer's `interactive` module if it isn't loaded yet, then call `show_widget` with `assets/journey.html`, titled `design_kickoff_first_project`, after these edits:
      - Replace every `{{PROJECT}}` with the project name.
      - Elements marked `data-if` are conditional. Delete the ones whose condition doesn't hold, and strip the `data-if` attribute from the ones you keep: `drive-missing` (no project folder given), `github-missing` (no repository given), `both-set` (both given), `figma-given` / `figma-missing` (whether a Figma file was given).
-     - Change nothing else. The card already holds the four steps with copy buttons, the setup links and the four habits, so don't repeat any of it as text. Copy buttons, not send buttons: the prompts belong in a new chat in their Project, not this one.
+     - Change nothing else. The card already holds the four steps with copy buttons (step 2 shows three prototype examples, plus two more behind a "More examples" button), the setup links and the four habits, so don't repeat any of it as text. Copy buttons, not send buttons: the prompts belong in a new chat in their Project, not this one.
      - If the Visualizer isn't available, write the same content as text, using the "First project journey" and the tips in `references/design-process.md`.
    - **Full path:** from `references/design-process.md`, for their phase, give:
    - where Claude helps and what stays with them, in two sentences

@@ -9,9 +9,14 @@ Use this in step 5 of the simple path instead of the phase sections below. Peopl
 Give the four steps below as a short numbered guide, with each prompt copy-ready and `[project]` filled in. Skip the parts of step 1 that are already connected, and in step 2 lead with the Figma option if they gave a Figma file.
 
 1. **Connect your places.** Connect Google Drive (https://claude.com/connectors/google-drive) so Claude can save notes in the project folder. The first time Claude commits to GitHub, the commit skill walks you through a one-time access setup.
-2. **Make your first prototype.** There are two ways to start:
+2. **Make your first prototype.** Pick one way to start:
    - **From Figma:** "Turn this Figma frame into a clickable HTML prototype: [paste the frame's link]."
    - **From a description:** "Design a simple clickable prototype of [a sign-up flow for a plant-care app], with realistic sample content."
+   - **Dashboard:** "Design a simple dashboard using Tailwind components."
+
+   More examples (in the card, these sit behind a "More examples" button):
+   - **Mobile login:** "Design a mobile login form."
+   - **Website:** "Design a simple website for a [service] company."
 
    Then ask for changes the way you'd give feedback to a colleague.
 3. **Write down what you did.** "Create a Google Doc in my project folder called '[project] progress and decisions'. Include what we've done so far, the design decisions we made, and why."
