@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job shortlist</title>
+<style>
+:root{
+  --bg:#f3f4f6;--surface:#fff;--ink:#14171c;--ink-2:#4a5360;--line:#dde1e7;--line-strong:#c3c9d2;
+  --accent:#27386b;--accent-ink:#fff;--accent-soft:#e8ecf7;
+  --match-bg:#e2f3e7;--match-fg:#145a2d;--match-line:#b4dcc0;
+  --miss-bg:#fdebd5;--miss-fg:#8a3e00;--miss-line:#f2c58f;--flag-fg:#6b2d2d;
+  --font:system-ui,-apple-system,"Segoe UI",sans-serif;--mono:ui-monospace,"SF Mono",Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1116;--surface:#161a21;--ink:#e8ebf0;--ink-2:#a2abb8;--line:#272e39;--line-strong:#3a4350;
+  --accent:#9fb2ff;--accent-ink:#0e1116;--accent-soft:#1d2540;
+  --match-bg:#12301f;--match-fg:#8fdcab;--match-line:#245a3a;
+  --miss-bg:#3a2410;--miss-fg:#f3b673;--miss-line:#6a4219;--flag-fg:#e5a3a3;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);padding:32px max(16px,env(safe-area-inset-left)) 72px}
+.wrap{max-width:940px;margin:0 auto}
+h1{margin:0;font-size:30px;line-height:1.15;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:var(--ink-2);max-width:72ch}
+.sync{margin:14px 0 0;font-size:13.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sync b{color:var(--ink)}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;font-family:var(--mono);font-size:13px;color:var(--ink-2)}
+.stats b{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:22px 0 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{font:inherit;font-size:14px;font-weight:500;color:var(--ink-2);background:transparent;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab .n{font-family:var(--mono);font-size:12px;margin-left:6px;opacity:.8}
+.opt-l{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink-2)}
+.opt-l input{width:16px;height:16px;accent-color:var(--accent)}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;margin:0 0 14px;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 20px}
+.score{font-family:var(--mono);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.03em}
+.score span{font-size:16px;color:var(--ink-2);margin-left:2px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:10px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.est{font-size:12px;color:var(--ink-2);line-height:1.35}
+.main{min-width:0}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:2px 7px}
+.badge.warn{color:var(--miss-fg);background:var(--miss-bg)}
+h2{margin:0;font-size:19px;line-height:1.25;font-weight:600}
+.co{margin:2px 0 0;color:var(--ink-2);font-weight:500}
+.co a,.link{color:var(--accent);text-underline-offset:3px;font-size:13px;margin-left:8px}
+.blurb{margin:2px 0 6px;font-size:13.5px;color:var(--ink-2);max-width:62ch}
+.src{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:13.5px;color:var(--ink-2)}
+.tags{display:grid;gap:8px;margin:14px 0 0}
+.trow{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.lab{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);width:68px;flex:none}
+.tag{font-size:13px;line-height:1.3;border-radius:6px;padding:3px 9px;border:1px solid}
+.tag.m{background:var(--match-bg);color:var(--match-fg);border-color:var(--match-line)}
+.tag.x{background:var(--miss-bg);color:var(--miss-fg);border-color:var(--miss-line)}
+.flags{margin:12px 0 0;padding:0 0 0 18px;display:grid;gap:4px;font-size:13.5px;color:var(--flag-fg)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.btn{font:inherit;font-size:14px;font-weight:600;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--line-strong);background:transparent;color:var(--ink);text-decoration:none;display:inline-block}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.opt{border-color:var(--accent);color:var(--accent)}
+.btn.ghost{border-color:transparent;color:var(--ink-2);font-weight:500;margin-left:auto}
+.btn.sm{font-size:13px;padding:6px 11px}
+.btn[aria-expanded="true"]{background:var(--accent-soft)}
+.panel{grid-column:1/-1;border-top:1px solid var(--line);margin-top:16px;padding-top:18px;display:grid;gap:16px}
+.panel h3{margin:0 0 6px;font-size:12px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.panel p{margin:0;max-width:68ch}
+.panel ul{margin:0;padding-left:20px;display:grid;gap:6px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.box{border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.box.q{border-color:var(--miss-line);background:var(--miss-bg);color:var(--miss-fg)}
+.box.q h3{color:inherit}
+.note{font-size:13px;color:var(--ink-2);max-width:72ch;margin:0 0 12px}
+.compact{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:0 0 10px}
+.compact .t{flex:1 1 260px;min-width:0}
+.compact .t b{display:block;font-weight:600}
+.compact .t span{color:var(--ink-2);font-size:14px}
+.empty{padding:28px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--ink-2);text-align:center}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.items li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.items input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex:none}
+.items .done{color:var(--ink-2);text-decoration:line-through}
+.foot{margin-top:28px;font-size:13px;color:var(--ink-2);max-width:72ch}
+@media (max-width:640px){.card{grid-template-columns:1fr;padding:16px}.lab{width:100%}.btn.ghost{margin-left:0}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title">Job shortlist</h1>
+    <p class="sub" id="summary"></p>
+    <p class="sync" id="sync"></p>
+    <div class="stats" id="stats"></div>
+  </header>
+  <div class="controls">
+    <div class="tabs" id="tabs" role="tablist"></div>
+    <label class="opt-l" id="srcwrap">Source <select id="srcf"><option value="all">All</option></select></label>
+    <label class="opt-l" id="undwrap"><input type="checkbox" id="und"> Only roles without a decision</label>
+  </div>
+  <main id="app"></main>
+  <p class="foot">Nothing on this page posts, messages or submits anything. Apply opens the employer's application form in a new tab. Mark as applied and Discard hide a role for 30 days, here and in Claude's next search.</p>
+</div>
+
+<!-- Claude replaces the JSON below on every run. Keep each job's "key" stable between runs. -->
+<script type="application/json" id="data">
+{"title":"Job shortlist","updated":"","summary":"","jobs":[],"filtered":[],"items":[],"log":[]}
+</script>
+
+<script>
+(function(){
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const DAY = 864e5, HIDE_DAYS = 30;
+const LS_KEY = "job-shortlist-ui:" + (DATA.title || "");
+const LS_LOG = "job-shortlist-log:" + (DATA.title || "");
+let ui = {tab:"active", src:"all", und:false, done:{}};
+try{ ui = Object.assign(ui, JSON.parse(localStorage.getItem(LS_KEY) || "{}")); }catch(e){}
+function saveUI(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(ui)); }catch(e){} }
+
+// Decisions: key -> {status:"applied"|"discarded", at:ISO, role, company, url}
+// Sources, lowest to highest priority: the log Claude embedded, this browser's copy, the page database.
+const decisions = {};
+(DATA.log || []).forEach(function(d){ if(d && d.key) decisions[d.key] = d; });
+let localLog = {};
+try{ localLog = JSON.parse(localStorage.getItem(LS_LOG) || "{}"); }catch(e){}
+Object.keys(localLog).forEach(function(k){ decisions[k] = localLog[k]; });
+function saveLocal(){ try{ localStorage.setItem(LS_LOG, JSON.stringify(localLog)); }catch(e){} }
+
+let db = null, dbState = "connecting"; // connecting | synced | local
+const OPEN = {};
+
+function h(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function safeUrl(u){ return /^https:\/\//.test(u || "") ? u : ""; }
+function li(a){ return (a || []).map(function(x){ return "<li>" + h(x) + "</li>"; }).join(""); }
+function fmt(t){ return new Date(t).toLocaleDateString(undefined, {month:"short", day:"numeric"}); }
+function docId(k){ return String(k).replace(/[^A-Za-z0-9_\-.~:@+]/g, "-").slice(0, 180); }
+function active(d){ return d && (d.status === "applied" || d.status === "discarded") && (Date.now() - Date.parse(d.at)) < HIDE_DAYS * DAY; }
+function decisionFor(j){ const d = decisions[j.key]; return d && d.status !== "undone" ? d : null; }
+function srcList(j){ return (j.src && j.src.length) ? j.src : ["Unknown"]; }
+
+// Fill the source filter from the data.
+(function(){
+  const seen = {}; const sel = document.getElementById("srcf");
+  DATA.jobs.forEach(function(j){ srcList(j).forEach(function(s){ seen[s] = 1; }); });
+  Object.keys(seen).sort().forEach(function(s){ const o = document.createElement("option"); o.value = s; o.textContent = s; sel.appendChild(o); });
+})();
+
+async function record(j, status){
+  const now = new Date().toISOString();
+  // Undo is stored as "undone" so it also overrides a decision Claude embedded in the page.
+  const entry = {key:j.key, status:status || "undone", at:now, role:j.role, company:j.company, url:safeUrl(j.apply) || safeUrl(j.url) || ""};
+  decisions[j.key] = entry; localLog[j.key] = entry;
+  saveLocal(); OPEN[j.key] = ""; render();
+  if(db){
+    try{
+      await db.doc("decisions/" + docId(j.key)).set(entry);
+    }catch(e){
+      if(e && (e.code === "invalid_argument" || e.code === "revoked" || e.code === "not_granted" || e.code === "capability_disabled")){ db = null; dbState = "local"; render(); }
+    }
+  }
+}
+
+function logText(){
+  const rows = Object.keys(decisions).map(function(k){ return decisions[k]; }).filter(function(d){ return d && d.status && d.at; });
+  if(!rows.length) return "Job log: no decisions yet.";
+  return "Job log update for Claude:\n" + rows.map(function(d){ return "- " + d.status + " " + d.at.slice(0,10) + " | " + d.role + ", " + d.company + " | key " + d.key + (d.url ? " | " + d.url : ""); }).join("\n");
+}
+function copy(text, btn){
+  const old = btn.textContent;
+  function done(ok){ btn.textContent = ok ? "Copied" : "Copy failed: select the text"; setTimeout(function(){ btn.textContent = old; }, 1600); }
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ done(true); }, fallback); } else fallback();
+  }catch(e){ fallback(); }
+  function fallback(){
+    const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); let ok = false; try{ ok = document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done(ok);
+  }
+}
+
+function optPanel(j){
+  const o = j.opt || {};
+  const has = (o.resume||[]).length || (o.website||[]).length || (o.linkedin||[]).length;
+  if(!has) return '<div class="panel"><div class="box"><h3>Optimize for this job</h3><p>' + h(o.gap || "No changes suggested.") + '</p></div></div>';
+  return '<div class="panel"><p class="note" style="margin:0">Estimated match: ' + h(j.match) + '% now, about ' + h(j.est) + '% after these changes.</p>' +
+    '<div class="cols"><div class="box"><h3>Resume (copy for this job)</h3><ul>' + li(o.resume) + '</ul></div>' +
+    '<div class="box"><h3>Portfolio</h3><ul>' + li(o.website) + '</ul></div>' +
+    '<div class="box"><h3>LinkedIn</h3><ul>' + li(o.linkedin) + '</ul></div></div>' +
+    ((o.questions||[]).length ? '<div class="box q"><h3>Confirm before you use these</h3><ul>' + li(o.questions) + '</ul></div>' : '') +
+    '<div class="box"><h3>Real gap</h3><p>' + h(o.gap) + '</p></div></div>';
+}
+function morePanel(j){
+  return '<div class="panel"><div><h3>About the role</h3><p>' + h(j.about) + '</p></div>' +
+    '<div class="cols"><div class="box"><h3>From the posting</h3><ul>' + li(j.facts) + '</ul></div>' +
+    '<div class="box"><h3>Why this score</h3><p>' + h((j.matched||[]).length) + ' matched terms against ' + h((j.missing||[]).length) + ' missing. ' + h((j.opt||{}).gap) + '</p></div></div></div>';
+}
+function card(j){
+  const d = decisionFor(j), o = OPEN[j.key] || "";
+  let badges = (j.badges || []).map(function(b){ return '<span class="badge' + (b[1] ? " " + h(b[1]) : "") + '">' + h(b[0]) + '</span>'; }).join("");
+  if(d && !active(d)) badges += '<span class="badge warn">' + (d.status === "applied" ? "Applied " + fmt(d.at) + ", follow up?" : "Discarded " + fmt(d.at)) + '</span>';
+  if(j.target) badges = '<span class="badge">Target company</span>' + badges;
+  const site = safeUrl(j.site), apply = safeUrl(j.apply);
+  const src = srcList(j);
+  return '<article class="card">' +
+    '<div><div class="score">' + h(j.match) + '<span>%</span></div><div class="bar"><i style="width:' + Math.max(0, Math.min(100, +j.match || 0)) + '%"></i></div><div class="est">' + h(j.est) + '% after changes</div></div>' +
+    '<div class="main"><div class="badges">' + badges + '</div>' +
+    '<h2>' + h(j.role) + '</h2><p class="co">' + h(j.company) + (site ? '<a href="' + h(site) + '" target="_blank" rel="noopener">' + h(site.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "")) + '</a>' : '') + '</p>' +
+    (j.blurb ? '<p class="blurb">' + h(j.blurb) + '</p>' : '') +
+    '<p class="src">Found on ' + h(src[0]) + (src.length > 1 ? ', also on ' + h(src.slice(1).join(", ")) : '') + '</p>' +
+    '<div class="meta"><span>' + h(j.setup) + '</span><span>' + h(j.pay) + '</span><span>' + h(j.posted) + '</span></div>' +
+    '<div class="tags"><div class="trow"><span class="lab">Matched</span>' + (j.matched||[]).map(function(t){ return '<span class="tag m">' + h(t) + '</span>'; }).join("") + '</div>' +
+    '<div class="trow"><span class="lab">Missing</span>' + (j.missing||[]).map(function(t){ return '<span class="tag x">' + h(t) + '</span>'; }).join("") + '</div></div>' +
+    ((j.flags||[]).length ? '<ul class="flags">' + li(j.flags) + '</ul>' : '') +
+    '<div class="actions">' +
+    (apply ? '<a class="btn primary" href="' + h(apply) + '" target="_blank" rel="noopener">' + (j.direct ? "Apply" : "Apply on " + h(src[0])) + '</a>' : '') +
+    '<button class="btn opt" data-act="opt" data-k="' + h(j.key) + '" aria-expanded="' + (o === "opt") + '">Optimize for this job</button>' +
+    '<button class="btn" data-act="more" data-k="' + h(j.key) + '" aria-expanded="' + (o === "more") + '">Read more</button>' +
+    '<button class="btn" data-act="applied" data-k="' + h(j.key) + '">Mark as applied</button>' +
+    '<button class="btn ghost" data-act="discard" data-k="' + h(j.key) + '">Discard</button>' +
+    '</div></div>' + (o === "opt" ? optPanel(j) : o === "more" ? morePanel(j) : "") + '</article>';
+}
+function compact(d, j){
+  const role = j ? j.role : d.role, company = j ? j.company : d.company;
+  const url = safeUrl(d.url) || (j ? safeUrl(j.apply) : "");
+  const back = Date.parse(d.at) + HIDE_DAYS * DAY;
+  return '<div class="compact"><div class="t"><b>' + h(role) + ', ' + h(company) + '</b><span>' + (d.status === "applied" ? "Applied " : "Discarded ") + fmt(d.at) + '. Returns ' + fmt(back) + '.</span></div>' +
+    (url ? '<a class="link" href="' + h(url) + '" target="_blank" rel="noopener">Open posting</a>' : '') +
+    '<button class="btn sm" data-act="undo" data-k="' + h(d.key) + '">Undo</button></div>';
+}
+
+function render(){
+  const byKey = {}; DATA.jobs.forEach(function(j){ byKey[j.key] = j; });
+  const act = DATA.jobs.filter(function(j){ return !active(decisionFor(j)); }).sort(function(a,b){ return b.match - a.match; });
+  const live = Object.keys(decisions).map(function(k){ return decisions[k]; }).filter(active);
+  const app = live.filter(function(d){ return d.status === "applied"; }).sort(function(a,b){ return Date.parse(b.at) - Date.parse(a.at); });
+  const dis = live.filter(function(d){ return d.status === "discarded"; }).sort(function(a,b){ return Date.parse(b.at) - Date.parse(a.at); });
+  const und = act.filter(function(j){ return !decisionFor(j); });
+  const items = DATA.items || [], openItems = items.filter(function(i){ return !ui.done[i.id]; }).length;
+
+  document.getElementById("title").textContent = DATA.title || "Job shortlist";
+  document.title = DATA.title || "Job shortlist";
+  document.getElementById("summary").textContent = (DATA.updated ? "Updated " + DATA.updated + ". " : "") + (DATA.summary || "");
+  const sync = document.getElementById("sync");
+  sync.innerHTML = dbState === "synced" ? "<b>Saved for Claude.</b> Mark as applied and Discard are stored with this page, so Claude reads them on your next search."
+    : dbState === "connecting" ? "Connecting the decision log…"
+    : "<b>Saved in this browser only.</b> Copy the log and paste it into your chat with Claude so it stops showing these roles. <button class='btn sm' data-act='copylog'>Copy log for Claude</button>";
+  document.getElementById("stats").innerHTML = '<span><b>' + act.length + '</b> active</span><span><b>' + und.length + '</b> need a decision</span><span><b>' + app.length + '</b> applied</span><span><b>' + dis.length + '</b> discarded</span>';
+  const tabs = [["active","Active",act.length],["applied","Applied",app.length],["discarded","Discarded",dis.length],["filtered","Filtered out",(DATA.filtered||[]).length],["items","Open items",openItems]];
+  document.getElementById("tabs").innerHTML = tabs.map(function(t){ return '<button class="tab" role="tab" data-act="tab" data-tab="' + t[0] + '" aria-selected="' + (ui.tab === t[0]) + '">' + t[1] + '<span class="n">' + t[2] + '</span></button>'; }).join("");
+  const onActive = ui.tab === "active";
+  document.getElementById("srcwrap").hidden = !onActive; document.getElementById("undwrap").hidden = !onActive;
+  document.getElementById("srcf").value = ui.src; document.getElementById("und").checked = !!ui.und;
+
+  let out = "";
+  if(onActive){
+    const list = (ui.und ? und : act).filter(function(j){ return ui.src === "all" || srcList(j).indexOf(ui.src) >= 0; });
+    out = list.length ? list.map(card).join("") : '<div class="empty">' + (DATA.jobs.length ? "No roles match these filters." : "No roles yet. Ask Claude to run your search.") + '</div>';
+  }else if(ui.tab === "applied" || ui.tab === "discarded"){
+    const rows = ui.tab === "applied" ? app : dis;
+    out = '<p class="note">These stay hidden for 30 days, here and in Claude\'s searches, then come back to Active so you can follow up or decide again.</p>' +
+      (rows.length ? rows.map(function(d){ return compact(d, byKey[d.key]); }).join("") : '<div class="empty">Nothing here yet.</div>');
+  }else if(ui.tab === "filtered"){
+    out = '<p class="note">These hit one of your deal-breakers. Ask Claude to rescore any of them.</p>' + (DATA.filtered||[]).map(function(f){ const u = safeUrl(f.url); return '<div class="compact"><div class="t"><b>' + h(f.role) + ', ' + h(f.company) + '</b><span>' + h(f.why) + '</span></div>' + (u ? '<a class="link" href="' + h(u) + '" target="_blank" rel="noopener">Open posting</a>' : '') + '</div>'; }).join("");
+  }else{
+    out = items.length ? '<ul class="items">' + items.map(function(i){ const d = !!ui.done[i.id]; return '<li><input type="checkbox" id="it-' + h(i.id) + '" data-item="' + h(i.id) + '"' + (d ? " checked" : "") + '><label for="it-' + h(i.id) + '" class="' + (d ? "done" : "") + '">' + h(i.text) + '</label></li>'; }).join("") + '</ul>' : '<div class="empty">No open items.</div>';
+  }
+  document.getElementById("app").innerHTML = out;
+}
+
+document.addEventListener("click", function(e){
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act, k = b.dataset.k;
+  const j = DATA.jobs.filter(function(x){ return x.key === k; })[0] || (decisions[k] ? {key:k, role:decisions[k].role, company:decisions[k].company, apply:decisions[k].url} : null);
+  if(a === "tab"){ ui.tab = b.dataset.tab; saveUI(); render(); return; }
+  if(a === "copylog"){ copy(logText(), b); return; }
+  if(!j) return;
+  if(a === "opt" || a === "more"){ OPEN[k] = OPEN[k] === a ? "" : a; render(); return; }
+  if(a === "applied") record(j, "applied");
+  if(a === "discard") record(j, "discarded");
+  if(a === "undo") record(j, null);
+});
+document.addEventListener("change", function(e){
+  const t = e.target;
+  if(t.id === "srcf"){ ui.src = t.value; saveUI(); render(); return; }
+  if(t.id === "und"){ ui.und = t.checked; saveUI(); render(); return; }
+  if(t.dataset && t.dataset.item){ ui.done[t.dataset.item] = t.checked; saveUI(); render(); }
+});
+
+render();
+
+// Connect the page database when this view offers it. Without it, decisions stay in this browser.
+(async function(){
+  let timer = setTimeout(function(){ if(dbState === "connecting"){ dbState = "local"; render(); } }, 10000);
+  try{
+    if(!window.claude || typeof window.claude.use !== "function") throw 0;
+    db = await window.claude.use("db");
+    if(!db) throw 0;
+    db.collection("decisions").onSnapshot(function(snap){
+      snap.docs.forEach(function(doc){ const v = doc.data(); if(v && v.key) decisions[v.key] = v; });
+      snap.docChanges().forEach(function(c){ if(c.type === "removed"){ const v = c.doc.data(); if(v && v.key){ delete decisions[v.key]; delete localLog[v.key]; } } });
+      if(!snap.metadata.fromCache){ clearTimeout(timer); dbState = "synced";
+        // Push decisions made earlier in this browser that the database does not have yet.
+        Object.keys(localLog).forEach(async function(key){
+          if(!snap.docs.some(function(d){ return d.id === docId(key); })){ try{ await db.doc("decisions/" + docId(key)).set(localLog[key]); }catch(e){} }
+        });
+      }
+      render();
+    }, function(){ clearTimeout(timer); db = null; dbState = "local"; render(); });
+  }catch(e){ clearTimeout(timer); db = null; dbState = "local"; render(); }
+})();
+})();
+</script>
+</body>
+</html>

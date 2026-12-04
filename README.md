@@ -21,6 +21,7 @@ By [Mihai Tocitu](https://mihaitocitu.ca/), product designer · AI-native enterp
 | Skill | What it does | |
 |---|---|---|
 | **[/design-kickoff](design-kickoff/)** | A first-day guide for designers bringing AI into their process. A short form sets up a Claude Project with your project's context, links and working rules, then gives you starter prompts for your design phase. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/design-kickoff.skill) |
+| **[/designer-job-search](designer-job-search/)** | A job search assistant for product, UX and UI designers. A guided intake reads your resume, LinkedIn and portfolio, searches the job boards you pick, scores each role against your real experience, and gives you a private shortlist. Roles you apply to or discard stay hidden for 30 days. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/designer-job-search.skill) |
 
 More are coming. ⭐ Star the repo to follow along.
 
@@ -54,6 +55,8 @@ To share it with a team inside one project, copy it to the project's `.claude/sk
 |---|---|
 | `design-kickoff/` | The skill, readable file by file: start with its README, then `SKILL.md` |
 | `design-kickoff.skill` | The ready-to-upload file for that skill |
+| `designer-job-search/` | The job search skill, readable file by file: start with its README, then `SKILL.md` |
+| `designer-job-search.skill` | The ready-to-upload file for the job search skill |
 
 ---
 
