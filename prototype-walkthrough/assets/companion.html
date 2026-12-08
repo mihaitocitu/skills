@@ -4,139 +4,146 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Walkthrough Companion</title>
-<meta name="claude:search" content="A presenter companion for prototype walkthroughs, built as a tall narrow column that sits beside the prototype. It lists talking points page by page, listens while the designer presents, fades points as they are covered, captures audience questions and ends with a summary of what was missed. Similar to presenter notes or a speaker checklist.">
+<meta name="claude:search" content="A presenter companion for prototype walkthroughs, built as a tall narrow column that sits beside the prototype. It lists talking points page by page, listens while the designer presents, fades points as they are covered, captures audience questions and ends with a summary of what was missed. Set in an editorial serif and sans style with hairline rules. Similar to presenter notes or a speaker checklist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm instrument for a nervous moment; quiet until something needs you
-   IDEA: a stage manager's cue sheet, cues struck off as they happen
-   PICTURE: the live cue column itself, current page open, the rest folded
-   COLOUR and TYPE: white and ink, vermilion only for live and must-say; Sofia Sans Condensed + Instrument Sans
-   LAYOUT: one column, max 560px, built for a tall narrow window */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141414,#f2ede9);--mute:light-dark(#6e6e6e,#9a918c);--line:light-dark(#e7e7e7,#2b2321);--card:light-dark(#f6f6f5,#1b1513);--hot:light-dark(#e3401b,#ff5a33);--soft:light-dark(#fff0eb,#2c1610);--ok:light-dark(#1f7a4a,#5cc58d)}
+   IDEA: an editorial cue sheet in the same hand as the portfolio: serif titles, small caps labels, hairline rules
+   PICTURE: the live column itself; the page you're on is set large in Playfair, everything else recedes
+   COLOUR and TYPE: ink on white, greys for what's done; one red only for listening, skipped must-say and questions; Playfair Display + Inter
+   LAYOUT: one column, max 560px, for a tall narrow window; rules instead of boxes */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1c1c1c,#ededed);--body:light-dark(#383838,#cfcfcf);--mute:light-dark(#757575,#9a9a9a);--faint:light-dark(#b5b5b5,#5c5c5c);--rule:light-dark(#d5d5d5,#333);--card:light-dark(#f4f4f4,#1e1e1e);--hot:light-dark(#c23a1a,#ef6a48);--serif:"Playfair Display",Georgia,serif;--sans:"Inter",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
-#app{max-width:560px;margin:0 auto;padding:0 14px 60px}
-h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
-h1{font-size:32px}h2{font-size:22px}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6px}
-.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);font-weight:600;white-space:nowrap}
-.btn.solid{background:var(--ink);color:var(--bg)}.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
-.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--body);font:15px/1.5 var(--sans);letter-spacing:.01em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+#app{max-width:560px;margin:0 auto;padding:0 20px 64px}
+h1,h2{font-family:var(--serif);font-weight:400;color:var(--ink);margin:0;line-height:1.15;letter-spacing:0;text-wrap:balance}
+h1{font-size:34px}h2{font-size:28px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.k,.live-dot,.carry h3,.sec h3,.detail .lab,.srow .st,.meta span,.pill,.fold,.undo,.seg button,.intro>b,.top a,.sec summary{font-size:11px;line-height:16px;letter-spacing:.08em;font-weight:500;text-transform:uppercase;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border-radius:2px;font-size:15px;font-weight:500;white-space:nowrap;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.btn.solid,.btn.hot{background:var(--ink);color:var(--bg);box-shadow:none}
+.btn.solid:hover,.btn.hot:hover{opacity:.88}
+.btn.sm{min-height:34px;padding:0 12px;font-size:14px}
 .mute{color:var(--mute)}.small{font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Home and notices */
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:28px 0 16px;border-bottom:1px solid var(--ink)}
+.top>h1,.top>h2{flex:1 1 0}
+.top a{flex:none;text-decoration:none;white-space:nowrap}.top a:hover{color:var(--ink)}
+.note{margin:12px 0 0;padding:10px 14px;border-radius:2px;background:var(--ink);color:var(--bg);font-size:14px}
+.note:empty{display:none}
+#note-wrap .note{pointer-events:auto}
+.list{display:flex;flex-direction:column}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;text-align:left;padding:18px 0;border-bottom:1px solid var(--rule);width:100%}
+.srow b{font-family:var(--serif);font-weight:400;font-size:22px;line-height:1.25;color:var(--ink)}
+.srow .st{padding-top:6px;white-space:nowrap}.srow .st.live{color:var(--hot)}
+.empty{padding:40px 0;color:var(--mute)}
+.empty b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;color:var(--ink);margin-bottom:8px}
+
+/* Review */
+.intro{margin:20px 0 12px}
+.intro>b{display:block}
+.intro p{margin:6px 0 0;font-size:16px;line-height:24px;color:var(--body)}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px}
+.edit-in{width:100%;font:inherit;font-size:16px;padding:8px 0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink)}
+.edit-in:focus-visible{outline:none;border-bottom-width:2px}
+.pill{min-height:32px;padding:0 2px;color:var(--faint);white-space:nowrap}
+.pill:hover{color:var(--body)}.pill.on{color:var(--ink)}
+.addpt{font-size:14px;color:var(--mute);padding:10px 0 10px 22px;text-align:left;min-height:40px}
+.addpt:hover{color:var(--ink)}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:14px 0;display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.foot .btn{flex:1}
+.tip{font-size:13px;color:var(--mute);margin:12px 0 0}
+
+/* Live: header, screens, heard line, still to cover */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0;border-bottom:1px solid var(--ink);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.bar .grow,.screens .grow{flex:1}
+.live-dot{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-dot i{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.live-dot.on i{background:var(--hot);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.seg{display:inline-flex;gap:14px}
+.seg button{min-height:32px;color:var(--faint);border-bottom:1px solid transparent}
+.seg button:hover{color:var(--body)}
+.seg button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.screens{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:10px 0 2px}
+.screens button{min-width:30px;height:38px;font-family:var(--serif);font-size:20px;color:var(--faint);position:relative;font-variant-numeric:lining-nums;border-bottom:2px solid transparent}
+.screens button:hover{color:var(--ink)}
+.screens button.part{color:var(--body)}
+.screens button.cur{color:var(--ink);border-bottom-color:var(--ink)}
+.screens .seg button{font-family:var(--sans);font-size:11px;height:auto;min-width:0;min-height:32px;border-bottom-width:1px;color:var(--faint)}
+.screens .seg button[aria-pressed=true]{color:var(--ink)}
+.screens button.miss::after{content:"";position:absolute;top:7px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--hot)}
+.heard{font-size:13px;font-style:italic;color:var(--mute);min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 0 10px}
+.carry{margin:4px 0 12px;padding:12px 0 4px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.carry h3{margin:0 0 2px;color:var(--hot)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--rule);font-size:14px;color:var(--body)}
+
+/* Pages and points */
+.page{border-bottom:1px solid var(--rule)}
+.pg-h{display:flex;align-items:baseline;gap:12px;width:100%;text-align:left;min-height:52px;padding:14px 0}
+.pg-h .n{font-family:var(--serif);font-size:18px;color:var(--faint);min-width:18px;font-variant-numeric:lining-nums}
+.pg-h .nm{flex:1;font-size:16px;color:var(--body)}
+.pg-h .ct{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-h .ct.miss{color:var(--hot)}
+.page.open .pg-h{padding:22px 0 10px}
+.page.open .pg-h .n,.page.open .pg-h .nm{font-family:var(--serif);font-size:28px;line-height:1.15;color:var(--ink)}
+.pts{padding:0 0 16px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;transition:opacity .6s}
+.pt .cue{text-align:left;padding:9px 0 9px 22px;position:relative;font-size:16px;line-height:1.4;color:var(--body)}
+.pt .cue::before{content:"";position:absolute;left:2px;top:17px;width:7px;height:7px;border-radius:50%;border:1px solid var(--mute)}
+.pt.must .cue{color:var(--ink);font-weight:500}
+.pt.must .cue::before{background:var(--ink);border-color:var(--ink)}
+.pt.skipped .cue::before{background:var(--hot);border-color:var(--hot)}
+.pt.just{opacity:.3}
+.pt .acts{display:flex;gap:2px;align-items:center}
+.ic{width:40px;height:40px;display:inline-grid;place-items:center;border-radius:2px;color:var(--faint);font-size:16px}
+.ic:hover{color:var(--ink);background:var(--card)}
+.ic.ok{color:var(--ink)}
+.qc{font-size:11px;line-height:16px;letter-spacing:.08em;font-weight:500;color:var(--hot);white-space:nowrap;padding:0 6px}
+.detail{margin:0 0 12px 22px;padding:2px 0 2px 14px;border-left:1px solid var(--rule);font-size:14px;line-height:22px}
+.detail p{margin:0 0 8px}.detail a{color:var(--ink)}
+.detail .lab{margin:10px 0 2px}
+.qlist{margin:0 0 12px 22px;padding:0;list-style:none;font-size:14px;line-height:22px}
+.qlist li{border-left:1px solid var(--ink);padding:2px 0 2px 12px;margin-bottom:6px}
+.qlist li small{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+.fold{padding:8px 0 8px 22px;min-height:36px;text-align:left}
+.fold:hover,.undo:hover{color:var(--ink)}
+.folded .cue{text-decoration:line-through;color:var(--faint)}
+.undo{color:var(--body);padding:0 8px;min-height:36px}
+
+/* Summary */
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin:24px 0 8px}
+.stat{padding:0 0 4px 14px;border-left:1px solid var(--rule)}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:40px;line-height:44px;color:var(--ink);font-variant-numeric:lining-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hot b{color:var(--hot)}
+.sec{margin:28px 0}
+.sec h3{margin:0 0 4px;padding-bottom:8px;border-bottom:1px solid var(--ink)}
+.sec summary{cursor:pointer;min-height:36px;padding:8px 0;border-bottom:1px solid var(--ink)}
+.sum-pt{padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px;color:var(--ink)}
+.sum-pt small{display:block;color:var(--mute);font-size:12px}
+.cta{padding:16px 0 0;border-top:1px solid var(--rule)}
+textarea{width:100%;min-height:110px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--rule);border-radius:2px;background:var(--bg);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px}
+.check input{width:16px;height:16px;accent-color:var(--ink)}
 </style>
 </head>
 <body>
 
-<style>
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 0 14px;border-bottom:1px solid var(--line)}
-.top a{color:var(--mute);font-size:13px;text-decoration:none}
-.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
-.note:empty{display:none}
-#note-wrap .note{box-shadow:0 4px 18px rgba(0,0,0,.12);border:1px solid var(--line);pointer-events:auto}
-.list{display:flex;flex-direction:column;margin-top:8px}
-.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);width:100%}
-.srow b{font-weight:600;font-size:16px}
-.srow .st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);align-self:start}
-.srow .st.live{border-color:var(--hot);color:var(--hot)}
-.empty{padding:36px 4px;color:var(--mute)}
-.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
-.empty code{background:var(--card);padding:2px 6px;border-radius:5px;font-size:13px}
-</style>
 <div id="app">
   <div class="top"><h1>Walkthroughs</h1></div>
   <p class="empty">Loading your sessions…</p>
 </div>
 <div id="note-wrap" style="position:fixed;left:0;right:0;bottom:84px;z-index:20;max-width:560px;margin:0 auto;padding:0 14px;pointer-events:none"></div>
 
-<style>
-.intro{margin:14px 0 4px;padding:14px;border-radius:12px;background:var(--card)}
-.intro p{margin:6px 0 0}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.meta span{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.bar .grow{flex:1}
-.live-dot{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.live-dot i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
-.live-dot.on i{background:var(--hot);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{opacity:.35}}
-.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
-.seg button{min-height:34px;padding:0 12px;font-size:13px;font-weight:500}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.screens{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
-.screens button{min-width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;position:relative}
-.screens button.part{border-color:var(--ink)}
-.screens button.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.screens button.cur{outline:2px solid var(--hot);outline-offset:2px}
-.screens button.miss::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
-.heard{font-size:13px;color:var(--mute);min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px}
-.carry{margin:4px 0 10px;border:1.5px solid var(--hot);border-radius:12px;padding:8px 10px 4px}
-.carry h3{margin:0 0 4px;font-size:13px;color:var(--hot)}
-.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--soft);margin:8px 0;font-size:14px}
-</style>
 
-<style>
-.page{border-bottom:1px solid var(--line)}
-.pg-h{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;padding:6px 2px}
-.pg-h .n{font:700 20px/1 "Sofia Sans Condensed",sans-serif;color:var(--mute);width:22px;font-variant-numeric:tabular-nums}
-.pg-h .nm{flex:1;font-weight:600}
-.pg-h .ct{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pg-h .ct.miss{color:var(--hot);font-weight:600}
-.page.open .pg-h .nm{font-size:17px}
-.page.open .pg-h .n{color:var(--hot)}
-.pts{padding:0 0 10px}
-.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;border-radius:10px;transition:opacity .6s}
-.pt .cue{text-align:left;padding:9px 8px 9px 30px;position:relative;font-size:15px;line-height:1.35}
-.pt .cue::before{content:"";position:absolute;left:10px;top:15px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute)}
-.pt.must .cue{font-weight:600}
-.pt.must .cue::before{background:var(--hot);border-color:var(--hot)}
-.pt.skipped{background:var(--soft)}
-.pt.just{opacity:.3}
-.pt .acts{display:flex;gap:4px;align-items:center;padding-right:4px}
-.ic{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;display:inline-grid;place-items:center;font-size:15px}
-.ic:hover{border-color:var(--ink)}
-.ic.ok{border-color:var(--ok);color:var(--ok)}
-.qc{font-size:12px;font-weight:700;color:var(--hot);padding:2px 7px;border-radius:999px;background:var(--soft);white-space:nowrap}
-.detail{margin:0 6px 8px 30px;padding:10px 12px;border-left:2px solid var(--line);font-size:14px}
-.detail p{margin:0 0 8px}
-.detail a{color:var(--ink)}
-.detail .lab{font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 2px}
-.qlist{margin:0 6px 8px 30px;padding:0;list-style:none;font-size:14px}
-.qlist li{border-left:3px solid var(--hot);padding:3px 10px;margin-bottom:4px}
-.qlist li small{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
-.fold{font-size:13px;color:var(--mute);padding:8px 8px 8px 30px;min-height:36px;text-align:left}
-.folded .cue{text-decoration:line-through;color:var(--mute)}
-.undo{font-size:13px;font-weight:600;padding:0 10px;min-height:36px}
-</style>
 
-<style>
-.edit-in{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
-.pill{font-size:12px;font-weight:600;padding:0 10px;min-height:32px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
-.pill.on{border-color:var(--hot);color:var(--hot)}
-.addpt{font-size:14px;font-weight:600;color:var(--mute);padding:10px 8px 10px 30px;text-align:left;min-height:40px}
-.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.foot .btn{flex:1}
-.tip{font-size:13px;color:var(--mute);margin:10px 0 0}
-</style>
 
-<style>
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.stat b{display:block;font:800 30px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.stat span{font-size:13px;color:var(--mute)}
-.stat.hot b{color:var(--hot)}
-.sec{margin:18px 0}
-.sec h3{font-size:14px;margin:0 0 6px}
-.sum-pt{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.sum-pt small{display:block;color:var(--mute);font-size:12px}
-textarea{width:100%;min-height:110px;font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
-.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px}
-.check input{width:20px;height:20px;accent-color:var(--hot)}
-.cta{border-radius:12px;background:var(--card);padding:14px}
-</style>
 
 <script>
 {
@@ -331,7 +338,7 @@ function vReview(){
   return `<div class="top"><h2>${esc(c.title)}</h2><a href="#" data-act="home">All sessions</a></div>
   <div class="intro"><b class="small mute">What this walkthrough is about</b><p>${esc(c.intro||'No intro yet.')}</p>
     <div class="meta">${c.audience?`<span>${esc(c.audience)}</span>`:''}${c.goal?`<span>${esc(c.goal)}</span>`:''}${c.slot?`<span>${esc(c.slot)} min</span>`:''}<span>${c.pages.length} pages · ${n.total} points · ${n.must} must-say</span></div></div>
-  <div class="bar"><span class="small mute grow">Room</span>${segMode()}</div>
+  <div class="bar"><span class="k grow">Room</span>${segMode()}</div>
   ${c.pages.map((p,pi)=>`<div class="page open"><div class="pg-h"><span class="n">${pi+1}</span><span class="nm">${esc(p.name)}</span><span class="ct">${p.points.length}</span></div>
     <div class="pts">${p.points.map((pt,i)=>S.editing===pt.id?`<div style="padding:4px 4px 8px 30px"><input class="edit-in" data-cue="${esc(pt.id)}" value="${esc(pt.cue)}" aria-label="Point text"></div>`:
       `<div class="pt ${pt.must?'must':''}"><button class="cue" data-act="detail" data-id="${esc(pt.id)}">${esc(pt.cue)}</button>
@@ -349,8 +356,8 @@ function qsFor(id){return S.cur.questions.filter(q=>q.pointId===id)}
 function vLivePoint(pt,carry){
   const qs=qsFor(pt.id),just=S.just[pt.id]&&Date.now()-S.just[pt.id]<4000;
   const skipped=pt.must&&!pt.covered&&pageOf(pt.id)<S.maxPage&&pageOf(pt.id)!==S.page;
-  return `<div class="pt ${pt.must?'must':''} ${just?'just':''} ${skipped&&!carry?'skipped':''}"><button class="cue" data-act="detail" data-id="${esc(pt.id)}">${esc(pt.cue)}${carry?` <span class="small mute">· ${esc(S.cur.pages[pageOf(pt.id)].name)}</span>`:''}</button>
-    <span class="acts">${qs.length?`<span class="qc">${qs.length}?</span>`:''}${S.cur.mode==='head'?`<button class="ic" data-act="q" data-id="${esc(pt.id)}" aria-label="Add a question to this point">?</button>`:''}
+  return `<div class="pt ${pt.must?'must':''} ${just?'just':''} ${skipped&&!carry?'skipped':''}"><button class="cue" data-act="detail" data-id="${esc(pt.id)}">${esc(pt.cue)}${carry?` <span class="small mute" style="white-space:nowrap">· ${esc(S.cur.pages[pageOf(pt.id)].name)}</span>`:''}</button>
+    <span class="acts">${qs.length?`<span class="qc">${qs.length} Q</span>`:''}${S.cur.mode==='head'?`<button class="ic" data-act="q" data-id="${esc(pt.id)}" aria-label="Add a question to this point">?</button>`:''}
     <button class="ic ${just?'ok':''}" data-act="cover" data-id="${esc(pt.id)}" aria-label="Mark as covered">✓</button></span></div>
     ${S.detail.has(pt.id)?vPointDetail(pt,false)+(qs.length?`<ul class="qlist">${qs.map(q=>`<li><small>${clock(q.at)}</small>${esc(q.text)}</li>`).join('')}</ul>`:''):''}`;
 }
@@ -359,12 +366,12 @@ function vLive(){
   const c=S.cur,pages=c.pages;
   const carry=pages.flatMap((p,pi)=>pi<S.maxPage&&pi!==S.page?p.points.filter(pt=>pt.must&&!pt.covered):[]);
   const last=S.partial||(S.finals.length?S.finals.at(-1).text:'');
-  return `<div class="bar"><span class="live-dot ${S.listening?'on':''}"><i></i>${S.listening?'Listening':S.dict?'Paused':'Manual'} · ${clock(elapsed())}${c.slot?' / '+esc(c.slot)+':00':''}</span><span class="grow"></span>${segMode()}<button class="btn sm solid" data-act="stop">${S.rehearse?'End rehearsal':'Finish'}</button></div>
+  return `<div class="bar"><span class="live-dot ${S.listening?'on':''}"><i></i>${S.listening?'Listening':S.dict?'Paused':'Manual'} · ${clock(elapsed())}${c.slot?' / '+esc(c.slot)+':00':''}</span><span class="grow"></span><button class="btn sm solid" data-act="stop">${S.rehearse?'End rehearsal':'Finish'}</button></div>
   ${S.rehearse?'<div class="banner">Rehearsal. Nothing is kept as covered. When a point you said isn\'t detected, press ✓ and it learns the words you used.</div>':''}
   ${S.resume?'<div class="banner"><span>Listening stopped.</span><button class="btn sm hot" data-act="resume">Resume</button></div>':''}
   ${!S.dict?'<div class="banner">Listening isn\'t available in this window. Open this page in the Claude desktop app or Chrome. You can still mark points by hand.</div>':''}
   <div class="screens">${pages.map((p,pi)=>{const t=p.points.length,cv=p.points.filter(x=>x.covered).length,miss=pi<S.maxPage&&pi!==S.page&&p.points.some(x=>x.must&&!x.covered);
-    return `<button class="${t&&cv===t?'done':cv?'part':''} ${pi===S.page?'cur':''} ${miss?'miss':''}" data-act="page" data-i="${pi}" aria-label="${esc(p.name)}, ${cv} of ${t} covered">${pi+1}</button>`}).join('')}</div>
+    return `<button class="${t&&cv===t?'done':cv?'part':''} ${pi===S.page?'cur':''} ${miss?'miss':''}" data-act="page" data-i="${pi}" aria-label="${esc(p.name)}, ${cv} of ${t} covered">${pi+1}</button>`}).join('')}<span class="grow"></span>${segMode()}</div>
   <div class="heard">${last?'Heard: '+esc(last):''}</div>
   ${carry.length?`<div class="carry"><h3>Still to cover · ${carry.length}</h3>${carry.map(pt=>vLivePoint(pt,true)).join('')}</div>`:''}
   ${pages.map((p,pi)=>vLivePage(p,pi)).join('')}`;
