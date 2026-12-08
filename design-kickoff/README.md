@@ -12,11 +12,13 @@ A Claude skill by [Mihai Tocitu](https://mihaitocitu.ca/), product designer · F
 
 ---
 
-## Why I made it
+## How it helps
 
-Most designers I talk to have tried a chatbot, but few use AI *inside* their design process. The hard part isn't the prompts. It's the setup: every new chat starts with no idea what the project is, where the docs live, or how you like to work.
+Helps designers who are bringing AI into their workflow set up their projects in Claude.
 
-`/design-kickoff` does that setup once. You answer a short form, and every chat in your Claude Project starts out knowing your project, your links and your rules.
+- Brings documentation, information sources, GitHub and Figma links into one place, for both you and Claude
+- Lets you document, make design changes and commit prototypes with a single prompt
+- Gives you starter prompts for your design phase, or a guided first project
 
 > AI speeds up the thinking and making around design. **You keep the judgment, the contact with real users, and the decisions.**
 
@@ -63,7 +65,7 @@ Full details: [Use skills in Claude](https://support.claude.com/en/articles/1251
 
 <div align="center">
 
-Feedback and ideas are welcome. Reach me on [LinkedIn](https://www.linkedin.com/in/mihaitocitu/).
+Found a bug or have an idea? [Open an issue](https://github.com/mihaitocitu/skills/issues/new/choose). Or reach me on [LinkedIn](https://www.linkedin.com/in/mihaitocitu/).
 
 [← All skills](../) · [Portfolio](https://mihaitocitu.ca/)
 

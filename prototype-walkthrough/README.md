@@ -1,8 +1,14 @@
 # Prototype walkthrough, a skill for Claude
 
-A presenter companion for prototype walkthroughs. Claude prepares your talking points page by page from your project context, then a companion page sits beside your prototype, listens while you present, fades the points you've covered, and captures audience questions. Afterwards, Claude re-checks what you covered against the meeting transcript and drafts the follow-up.
+## How it helps
 
-## What it does
+Helps designers present prototypes with confidence, without missing points or losing questions.
+
+- Prepares talking points page by page, matched to your audience and goal
+- Listens while you present: covered points fade, and questions are logged on the right point
+- Wraps up for you: re-checks what you covered against the meeting transcript and drafts the follow-up
+
+## How it works
 
 1. **Prep in chat.** Claude reads your Claude project first, then asks only what's missing:
    - the prototype (a Figma link or screens)

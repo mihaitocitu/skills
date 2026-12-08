@@ -1,8 +1,14 @@
 # Designer job search, a skill for Claude
 
-A job search assistant for product, UX and UI designers. Claude asks a few questions, reads your resume, LinkedIn and portfolio (and flags anything that doesn't match between them), searches the job boards you pick, scores every role against your real experience, and gives you a private shortlist page.
+## How it helps
 
-## What it does
+Helps designers find roles that match their specialization instead of sorting through every opening.
+
+- Searches only the sources you choose
+- Keeps the search specific: company type, product, seniority and pay
+- Shows the gaps in your resume, LinkedIn and portfolio for each role, so you know what to improve
+
+## How it works
 
 1. **A three-step intake.**
    - How it works: what Claude will do, in four points.
