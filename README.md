@@ -22,6 +22,7 @@ By [Mihai Tocitu](https://mihaitocitu.ca/), product designer · AI-native enterp
 |---|---|---|
 | **[/design-kickoff](design-kickoff/)** | A first-day guide for designers bringing AI into their process. A short form sets up a Claude Project with your project's context, links and working rules, then gives you starter prompts for your design phase. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/design-kickoff.skill) |
 | **[/designer-job-search](designer-job-search/)** | A job search assistant for product, UX and UI designers. A guided intake reads your resume, LinkedIn and portfolio, searches the job boards you pick, scores each role against your real experience, and gives you a private shortlist. Roles you apply to or discard stay hidden for 30 days. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/designer-job-search.skill) |
+| **[/prototype-walkthrough](prototype-walkthrough/)** | A presenter companion for prototype walkthroughs. Claude writes your talking points page by page from your project context, then a companion page beside your prototype listens while you present, fades the points you've covered, captures questions, and ends with a summary of what you missed. | [⬇ Download](https://github.com/mihaitocitu/skills/raw/main/prototype-walkthrough.skill) |
 
 More are coming. ⭐ Star the repo to follow along.
 
@@ -49,6 +50,13 @@ cp -r skills/design-kickoff ~/.claude/skills/
 
 To share it with a team inside one project, copy it to the project's `.claude/skills/` folder instead.
 
+## Feedback
+
+Using one of these skills? I'd like to hear how it went.
+
+- **Something broke or behaved oddly:** [report a bug](https://github.com/mihaitocitu/skills/issues/new?template=bug_report.yml).
+- **An idea or a missing feature:** [suggest an improvement](https://github.com/mihaitocitu/skills/issues/new?template=feature_request.yml).
+
 ## Repo layout
 
 | Folder | What's in it |
@@ -57,11 +65,14 @@ To share it with a team inside one project, copy it to the project's `.claude/sk
 | `design-kickoff.skill` | The ready-to-upload file for that skill |
 | `designer-job-search/` | The job search skill, readable file by file: start with its README, then `SKILL.md` |
 | `designer-job-search.skill` | The ready-to-upload file for the job search skill |
+| `prototype-walkthrough/` | The walkthrough skill, readable file by file: start with its README, then `SKILL.md` |
+| `prototype-walkthrough.skill` | The ready-to-upload file for the walkthrough skill |
 
 ---
 
 <div align="center">
 
-Feedback, ideas or a skill you'd like to see? Reach me on [LinkedIn](https://www.linkedin.com/in/mihaitocitu/).
+Found a bug or have an idea? [Open an issue](https://github.com/mihaitocitu/skills/issues/new/choose).
+A skill you'd like to see? Reach me on [LinkedIn](https://www.linkedin.com/in/mihaitocitu/).
 
 </div>

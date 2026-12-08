@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walkthrough Companion</title>
+<meta name="claude:search" content="A presenter companion for prototype walkthroughs, built as a tall narrow column that sits beside the prototype. It lists talking points page by page, listens while the designer presents, fades points as they are covered, captures audience questions and ends with a summary of what was missed. Similar to presenter notes or a speaker checklist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm instrument for a nervous moment; quiet until something needs you
+   IDEA: a stage manager's cue sheet, cues struck off as they happen
+   PICTURE: the live cue column itself, current page open, the rest folded
+   COLOUR and TYPE: white and ink, vermilion only for live and must-say; Sofia Sans Condensed + Instrument Sans
+   LAYOUT: one column, max 560px, built for a tall narrow window */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#141414,#f2ede9);--mute:light-dark(#6e6e6e,#9a918c);--line:light-dark(#e7e7e7,#2b2321);--card:light-dark(#f6f6f5,#1b1513);--hot:light-dark(#e3401b,#ff5a33);--soft:light-dark(#fff0eb,#2c1610);--ok:light-dark(#1f7a4a,#5cc58d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;padding:0 14px 60px}
+h1,h2{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:32px}h2{font-size:22px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);font-weight:600;white-space:nowrap}
+.btn.solid{background:var(--ink);color:var(--bg)}.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.mute{color:var(--mute)}.small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:20px 0 14px;border-bottom:1px solid var(--line)}
+.top a{color:var(--mute);font-size:13px;text-decoration:none}
+.note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft);font-size:14px}
+.note:empty{display:none}
+#note-wrap .note{box-shadow:0 4px 18px rgba(0,0,0,.12);border:1px solid var(--line);pointer-events:auto}
+.list{display:flex;flex-direction:column;margin-top:8px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);width:100%}
+.srow b{font-weight:600;font-size:16px}
+.srow .st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px solid var(--line);align-self:start}
+.srow .st.live{border-color:var(--hot);color:var(--hot)}
+.empty{padding:36px 4px;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.empty code{background:var(--card);padding:2px 6px;border-radius:5px;font-size:13px}
+</style>
+<div id="app">
+  <div class="top"><h1>Walkthroughs</h1></div>
+  <p class="empty">Loading your sessions…</p>
+</div>
+<div id="note-wrap" style="position:fixed;left:0;right:0;bottom:84px;z-index:20;max-width:560px;margin:0 auto;padding:0 14px;pointer-events:none"></div>
+
+<style>
+.intro{margin:14px 0 4px;padding:14px;border-radius:12px;background:var(--card)}
+.intro p{margin:6px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar .grow{flex:1}
+.live-dot{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.live-dot i{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.live-dot.on i{background:var(--hot);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{min-height:34px;padding:0 12px;font-size:13px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.screens{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+.screens button{min-width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);font-weight:600;font-variant-numeric:tabular-nums;position:relative}
+.screens button.part{border-color:var(--ink)}
+.screens button.done{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.screens button.cur{outline:2px solid var(--hot);outline-offset:2px}
+.screens button.miss::after{content:"";position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+.heard{font-size:13px;color:var(--mute);min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px}
+.carry{margin:4px 0 10px;border:1.5px solid var(--hot);border-radius:12px;padding:8px 10px 4px}
+.carry h3{margin:0 0 4px;font-size:13px;color:var(--hot)}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--soft);margin:8px 0;font-size:14px}
+</style>
+
+<style>
+.page{border-bottom:1px solid var(--line)}
+.pg-h{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;padding:6px 2px}
+.pg-h .n{font:700 20px/1 "Sofia Sans Condensed",sans-serif;color:var(--mute);width:22px;font-variant-numeric:tabular-nums}
+.pg-h .nm{flex:1;font-weight:600}
+.pg-h .ct{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pg-h .ct.miss{color:var(--hot);font-weight:600}
+.page.open .pg-h .nm{font-size:17px}
+.page.open .pg-h .n{color:var(--hot)}
+.pts{padding:0 0 10px}
+.pt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;border-radius:10px;transition:opacity .6s}
+.pt .cue{text-align:left;padding:9px 8px 9px 30px;position:relative;font-size:15px;line-height:1.35}
+.pt .cue::before{content:"";position:absolute;left:10px;top:15px;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--mute)}
+.pt.must .cue{font-weight:600}
+.pt.must .cue::before{background:var(--hot);border-color:var(--hot)}
+.pt.skipped{background:var(--soft)}
+.pt.just{opacity:.3}
+.pt .acts{display:flex;gap:4px;align-items:center;padding-right:4px}
+.ic{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);font-weight:700;display:inline-grid;place-items:center;font-size:15px}
+.ic:hover{border-color:var(--ink)}
+.ic.ok{border-color:var(--ok);color:var(--ok)}
+.qc{font-size:12px;font-weight:700;color:var(--hot);padding:2px 7px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.detail{margin:0 6px 8px 30px;padding:10px 12px;border-left:2px solid var(--line);font-size:14px}
+.detail p{margin:0 0 8px}
+.detail a{color:var(--ink)}
+.detail .lab{font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 2px}
+.qlist{margin:0 6px 8px 30px;padding:0;list-style:none;font-size:14px}
+.qlist li{border-left:3px solid var(--hot);padding:3px 10px;margin-bottom:4px}
+.qlist li small{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+.fold{font-size:13px;color:var(--mute);padding:8px 8px 8px 30px;min-height:36px;text-align:left}
+.folded .cue{text-decoration:line-through;color:var(--mute)}
+.undo{font-size:13px;font-weight:600;padding:0 10px;min-height:36px}
+</style>
+
+<style>
+.edit-in{width:100%;font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink)}
+.pill{font-size:12px;font-weight:600;padding:0 10px;min-height:32px;border-radius:999px;border:1.5px solid var(--line);white-space:nowrap}
+.pill.on{border-color:var(--hot);color:var(--hot)}
+.addpt{font-size:14px;font-weight:600;color:var(--mute);padding:10px 8px 10px 30px;text-align:left;min-height:40px}
+.foot{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.foot .btn{flex:1}
+.tip{font-size:13px;color:var(--mute);margin:10px 0 0}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font:800 30px/1 "Sofia Sans Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hot b{color:var(--hot)}
+.sec{margin:18px 0}
+.sec h3{font-size:14px;margin:0 0 6px}
+.sum-pt{padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum-pt small{display:block;color:var(--mute);font-size:12px}
+textarea{width:100%;min-height:110px;font:inherit;font-size:14px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px}
+.check input{width:20px;height:20px;accent-color:var(--hot)}
+.cta{border-radius:12px;background:var(--card);padding:14px}
+</style>
+
+<script>
+{
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):null;
+const uid=()=>Math.random().toString(36).slice(2,9);
+const clock=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+const S={db:null,dict:null,sessions:[],loaded:false,cur:null,view:'home',rehearse:false,page:0,maxPage:0,
+  finals:[],partial:'',listening:false,startAt:0,open:new Set(),detail:new Set(),just:{},fold:new Set(),
+  lastCovered:null,editing:null,qBefore:0,localEditAt:0,saveTranscript:false,meetingSaved:false,saved:false,resume:false};
+
+let flashT=null;function flash(msg){note(msg);clearTimeout(flashT);flashT=setTimeout(()=>note(''),5000)}
+function note(msg){const w=document.getElementById('note-wrap');w.innerHTML=msg?'<p class="note">'+esc(msg)+'</p>':''}
+const elapsed=()=>S.startAt?(Date.now()-S.startAt)/1000:0;
+const allPts=()=>S.cur?S.cur.pages.flatMap((p,pi)=>p.points.map(pt=>({pt,pi}))):[];
+const findPt=id=>{for(const p of S.cur.pages)for(const pt of p.points)if(pt.id===id)return pt;return null};
+const pageOf=id=>S.cur.pages.findIndex(p=>p.points.some(pt=>pt.id===id));
+
+/* ---------- normalise session data from storage ---------- */
+function normalise(id,d){
+  const c=JSON.parse(JSON.stringify(d||{}));
+  c.id=id;c.title=c.title||'Untitled walkthrough';c.pages=Array.isArray(c.pages)?c.pages:[];c.questions=Array.isArray(c.questions)?c.questions:[];
+  c.mode=c.mode==='head'?'head':'room';c.status=c.status||'draft';
+  c.pages.forEach(p=>{p.id=p.id||uid();p.name=p.name||'Untitled page';p.points=Array.isArray(p.points)?p.points:[];
+    p.points.forEach(pt=>{pt.id=pt.id||uid();pt.cue=pt.cue||'';pt.must=!!pt.must;pt.keywords=Array.isArray(pt.keywords)?pt.keywords:[];pt.detail=pt.detail||{};pt.covered=pt.covered||null})});
+  return c;
+}
+
+/* ---------- saving ---------- */
+let saveT=null,queue=Promise.resolve();
+function save(){S.localEditAt=Date.now();clearTimeout(saveT);saveT=setTimeout(flush,1200)}
+function flush(){
+  if(!S.db||!S.cur)return;
+  const {id,...data}=S.cur;data.updated=new Date().toISOString();
+  const doc=JSON.parse(JSON.stringify(data));
+  if(S.rehearse||S.rehearseDone){ // rehearsal results are never stored; learned keywords are
+    doc.pages.forEach(p=>p.points.forEach(pt=>{pt.covered=null;delete pt.at}));doc.questions=doc.questions.slice(0,S.qBefore);
+    if(doc.status==='live')doc.status='draft';
+  }
+  queue=queue.then(()=>S.db.doc('sessions/'+id).set(doc)).catch(e=>note('Could not save: '+(e&&e.message||e)));
+}
+async function saveText(kind,text){
+  if(!S.db||!S.cur)return;
+  const size=40000,id=S.cur.id;
+  for(let i=0,n=0;i<text.length||n===0;i+=size,n++){
+    const part=text.slice(i,i+size);
+    await S.db.doc(`sessions/${id}/transcript/${kind}-${n}`).set({kind,n,text:part,at:new Date().toISOString()});
+    if(!text.length)break;
+  }
+}
+
+/* ---------- detection ---------- */
+const STOP=new Set('the a an and or but of to in on for with this that these those is are was were be been it its as at by from we you they our your their here there so then now just also can will would should could do does did have has had not no yes what which who how when where why all any some more most very into over about up out if than too only them then well like going want need really thing things okay right'.split(' '));
+const norm=s=>' '+String(s).toLowerCase().replace(/[^a-z0-9\s']/g,' ').replace(/\s+/g,' ').trim()+' ';
+const content=s=>norm(s).trim().split(' ').filter(w=>w.length>3&&!STOP.has(w));
+const stem=w=>w.replace(/(ing|ed|es|s)$/,'');
+function score(pt,text){
+  let s=0;
+  for(const k of pt.keywords){const kn=norm(k);if(kn.trim()&&text.includes(kn))s+=kn.trim().includes(' ')?2:1}
+  const tw=new Set(text.trim().split(' ').map(stem));
+  for(const w of new Set(content(pt.cue)))if(tw.has(stem(w)))s+=0.5;
+  return s;
+}
+const QW=/^(what|how|why|when|where|who|which|whose|can|could|would|will|should|shall|is|are|was|were|do|does|did|have|has|may|might|isn't|aren't|don't|doesn't|wouldn't|couldn't|won't|any|anything)\b/i;
+const QMID=/\b(my question|question is|i was wondering|i wonder|curious (about|if|whether)|what if|what about|how about|is there a way|does that mean|do you (have|know|plan)|are you (going|planning)|can you (show|explain|go back)|how (does|do|would|will|can|much|many|long)|what (happens|happened|does|do|would|is the|are the)|why (did|do|does|would|is|are|not))\b/i;
+const FILLER=/^(so|and|but|okay|ok|um|uh|erm|well|then|yeah|yes|right|also|sorry|alright|hey|just|quick question|one question|a question|question)[\s,]+/i;
+const NOTQ=/^(what|how|why|where|when|which) (we|i|this|that|it|you'll|you will|they)\b/i;
+const QCUE=/\b(there's a question|there is a question|i have a question|i've got a question|got a question|quick question|question for you|can i ask|one question|a question here|we have a question)\b/i;
+function isQ(t){
+  return String(t).split(/(?<=[.?!])\s+/).some(s=>{
+    s=s.trim();if(!s)return false;if(/\?\s*$/.test(s))return true;
+    let x=s;for(let i=0;i<4&&FILLER.test(x);i++)x=x.replace(FILLER,'');
+    if(NOTQ.test(x))return false;
+    return QW.test(x)||QMID.test(s);
+  });
+}
+
+function onFinal(text){
+  text=String(text||'').trim();if(!text)return;
+  S.finals.push({at:elapsed(),text});
+  if(S.view!=='live')return;
+  navigate(text);
+  const win=norm(S.finals.slice(-3).map(f=>f.text).join(' '));
+  const near=[S.page-1,S.page,S.page+1].filter(i=>i>=0&&i<S.cur.pages.length);
+  let hit=[];
+  for(const pi of near)for(const pt of S.cur.pages[pi].points)if(!pt.covered&&score(pt,win)>=2)hit.push({pt,pi});
+  if(!hit.length){
+    S.cur.pages.forEach((p,pi)=>{if(near.includes(pi))return;
+      for(const pt of p.points)if(!pt.covered&&score(pt,win)>=3)hit.push({pt,pi})});
+  }
+  if(hit.length){
+    const far=hit.map(h=>h.pi).filter(pi=>pi!==S.page);
+    if(far.length)autoMove(Math.max(...far));
+    hit.forEach(h=>cover(h.pt.id,'auto',true));
+  }
+  const now=elapsed();
+  const cue=QCUE.test(text);
+  let added=false;
+  if(S.qPending&&now-S.qPending<25&&!cue){addQ(text,'detected',null,true);added=true;S.qPending=0}
+  else if(S.cur.mode==='room'&&isQ(text)&&!(cue&&!/\?|\b(how|what|why|can|could|would|is|are|does|do)\b/i.test(text.replace(QCUE,'')))){addQ(text,'detected',null,true);added=true}
+  if(cue&&!added)S.qPending=now;
+  if(added){const q=S.cur.questions.at(-1),pt=q.pointId&&findPt(q.pointId);flash('Question logged'+(pt?' on “'+pt.cue+'”':''))}
+  render();save();
+}
+const MOVE=/\b(move on|moving on|let's move|lets move|go to|going to go to|jump to|switch to|next up|next is|now (the|on to|for)|on to the|over to|let's look at|lets look at|take a look at|here we have|this is the)\b/;
+const NEXT=/\b(next (page|screen|step|section))\b/;
+const REVERT=/\b(wait|hold on|hang on|one sec|one second|actually|before we move on|before moving on|go back|back up|there's a question|there is a question|i have a question|quick question|we have a question)\b/;
+function navigate(text){
+  const t=norm(text),now=elapsed();
+  if(S.lastMove&&now-S.lastMove.at<25&&S.page===S.lastMove.to&&REVERT.test(t)&&!namedPage(t,false).length){
+    S.page=S.lastMove.from;S.maxPage=S.lastMove.prevMax;S.lastMove=null;S.pendingMove=0;return true;
+  }
+  const asking=REVERT.test(t)||(S.qPending&&now-S.qPending<25);
+  const moving=MOVE.test(t)||(!asking&&S.pendingMove&&now-S.pendingMove<8);
+  let best=-1,bestScore=0;
+  S.cur.pages.forEach((p,pi)=>{
+    if(pi===S.page)return;
+    const nm=content(p.name);if(!nm.length)return;
+    const found=nm.filter(w=>t.includes(' '+w+' ')||t.includes(' '+stem(w)+' ')).length;
+    const full=found===nm.length, partial=moving&&nm.some(w=>w.length>=5&&(t.includes(' '+w+' ')||t.includes(' '+stem(w)+' ')));
+    const sc=full?2+found:partial?1+found:0;
+    if(sc>bestScore||(sc===bestScore&&sc>0&&Math.abs(pi-S.page)<Math.abs(best-S.page))){best=pi;bestScore=sc}
+  });
+  if(best>=0){S.pendingMove=0;autoMove(best);return true}
+  if(NEXT.test(t)&&S.page<S.cur.pages.length-1){S.pendingMove=0;autoMove(S.page+1);return true}
+  if(asking)S.pendingMove=0;else if(MOVE.test(t))S.pendingMove=now; // "let's move on to…": wait for the page name
+  return false;
+}
+function namedPage(t,moving){return S.cur.pages.map((p,pi)=>({pi,nm:content(p.name)})).filter(({pi,nm})=>pi!==S.page&&nm.length&&nm.every(w=>t.includes(' '+w+' ')||t.includes(' '+stem(w)+' '))).map(x=>x.pi)}
+function autoMove(i){S.lastMove={from:S.page,to:i,at:elapsed(),prevMax:S.maxPage};goPage(i,true)}
+function activePoint(){
+  if(S.lastCovered&&elapsed()-S.lastCovered.at<90&&pageOf(S.lastCovered.id)===S.page)return S.lastCovered.id;
+  const p=S.cur.pages[S.page];const u=p&&p.points.find(pt=>!pt.covered);return u?u.id:(p&&p.points[0]?p.points[0].id:null);
+}
+function addQ(text,src,pointId,quiet){
+  const pid=pointId||activePoint();
+  S.cur.questions.push({id:uid(),text,pointId:pid,pageId:S.cur.pages[pid?pageOf(pid):S.page]?.id||null,at:Math.round(elapsed()),src});
+  if(!quiet){render();save()}
+}
+function cover(id,how,quiet){
+  const pt=findPt(id);if(!pt||pt.covered)return;
+  pt.covered=how;pt.at=Math.round(elapsed());S.just[id]=Date.now();S.lastCovered={id,at:elapsed()};
+  if(S.rehearse&&how==='manual')learn(pt);
+  setTimeout(render,4200);
+  if(!quiet){render();save()}
+}
+function uncover(id){const pt=findPt(id);if(!pt)return;pt.covered=null;delete pt.at;delete S.just[id];render();save()}
+function learn(pt){
+  const recent=content(S.finals.slice(-2).map(f=>f.text).join(' '));
+  const have=new Set(pt.keywords.map(k=>norm(k).trim()));
+  const add=[...new Set(recent)].filter(w=>!have.has(w)&&!content(pt.cue).includes(w)).slice(0,3);
+  if(add.length){pt.keywords.push(...add);note('Learned for “'+pt.cue+'”: '+add.join(', '))}
+}
+function goPage(i,auto){if(!auto){S.lastMove=null;S.pendingMove=0}S.page=i;S.maxPage=Math.max(S.maxPage,i);if(!auto)S.open.delete(i)}
+
+/* ---------- dictation ---------- */
+function startListening(){
+  const d=S.dict;if(!d)return;
+  try{d.start().catch(err=>{const r=String(err&&(err.message||err.code||err));
+    if(/not_granted/.test(r))note('Microphone permission was declined, so listening is off. You can still mark points by hand.');
+    else note('Listening could not start ('+r+'). You can still mark points by hand.');})}catch(e){note('Listening could not start.')}
+}
+function stopListening(){if(S.dict&&S.listening)S.dict.stop().catch(()=>{})}
+
+/* ---------- views ---------- */
+function statusLabel(s){return {draft:'Ready',live:'In progress',ended:'Review results',done:'Done'}[s]||'Ready'}
+function counts(c){const pts=c.pages.flatMap(p=>p.points);return {total:pts.length,cov:pts.filter(p=>p.covered).length,must:pts.filter(p=>p.must).length,mustMiss:pts.filter(p=>p.must&&!p.covered).length}}
+
+function vHome(){
+  const list=[...S.sessions].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  return `<div class="top"><h1>Walkthroughs</h1></div>
+  ${!S.loaded?'<p class="empty">Loading your sessions…</p>':!list.length?`<div class="empty"><b>No walkthroughs yet</b>In your Claude project, ask Claude to prepare a prototype walkthrough. It will ask a few questions, write the talking points and add the session here.</div>`:
+  `<div class="list">${list.map(s=>{const c=counts(s);return `<button class="srow" data-act="openS" data-id="${esc(s.id)}"><span><b>${esc(s.title)}</b><br><span class="small mute">${esc(s.date||'')}${s.audience?' · '+esc(s.audience):''} · ${s.pages.length} pages · ${c.total} points</span></span><span class="st ${s.status==='live'?'live':''}">${statusLabel(s.status)}</span></button>`}).join('')}</div>`}`;
+}
+
+function vPointDetail(pt,editable){
+  const d=pt.detail||{};const src=Array.isArray(d.sources)?d.sources:[];
+  return `<div class="detail">
+    ${d.why?`<p>${esc(d.why)}</p>`:''}
+    ${d.q?`<div class="lab">Likely question</div><p>${esc(d.q)}</p>`:''}
+    ${d.a?`<div class="lab">Answer</div><p>${esc(d.a)}</p>`:''}
+    ${src.length?`<div class="lab">Sources</div><p>${src.map(s=>{const u=safeUrl(s.url);return u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.label||u)}</a>`:esc(s.label||'')}).join(' · ')}</p>`:''}
+    ${!d.why&&!d.q&&!src.length?'<p class="mute">No extra detail for this point.</p>':''}
+    ${editable?`<div class="lab">Detection keywords</div><input class="edit-in" data-kw="${esc(pt.id)}" value="${esc(pt.keywords.join(', '))}" aria-label="Keywords, comma separated">`:''}
+  </div>`;
+}
+
+function vReview(){
+  const c=S.cur,n=counts(c);
+  return `<div class="top"><h2>${esc(c.title)}</h2><a href="#" data-act="home">All sessions</a></div>
+  <div class="intro"><b class="small mute">What this walkthrough is about</b><p>${esc(c.intro||'No intro yet.')}</p>
+    <div class="meta">${c.audience?`<span>${esc(c.audience)}</span>`:''}${c.goal?`<span>${esc(c.goal)}</span>`:''}${c.slot?`<span>${esc(c.slot)} min</span>`:''}<span>${c.pages.length} pages · ${n.total} points · ${n.must} must-say</span></div></div>
+  <div class="bar"><span class="small mute grow">Room</span>${segMode()}</div>
+  ${c.pages.map((p,pi)=>`<div class="page open"><div class="pg-h"><span class="n">${pi+1}</span><span class="nm">${esc(p.name)}</span><span class="ct">${p.points.length}</span></div>
+    <div class="pts">${p.points.map((pt,i)=>S.editing===pt.id?`<div style="padding:4px 4px 8px 30px"><input class="edit-in" data-cue="${esc(pt.id)}" value="${esc(pt.cue)}" aria-label="Point text"></div>`:
+      `<div class="pt ${pt.must?'must':''}"><button class="cue" data-act="detail" data-id="${esc(pt.id)}">${esc(pt.cue)}</button>
+      <span class="acts"><button class="pill ${pt.must?'on':''}" data-act="must" data-id="${esc(pt.id)}">${pt.must?'Must-say':'Optional'}</button></span></div>
+      ${S.detail.has(pt.id)?`<div style="display:flex;gap:6px;margin:0 6px 4px 30px"><button class="pill" data-act="edit" data-id="${esc(pt.id)}">Edit text</button>${i>0?`<button class="pill" data-act="up" data-id="${esc(pt.id)}">Move up</button>`:''}<button class="pill" data-act="del" data-id="${esc(pt.id)}">Remove</button></div>`+vPointDetail(pt,true):''}`).join('')}
+    <button class="addpt" data-act="add" data-page="${pi}">+ Add point</button></div></div>`).join('')}
+  <p class="tip">Click a point to see its detail, edit it, move it or remove it.</p>
+  <p class="tip">Share only the prototype window on calls, never your whole screen, so the audience doesn't see these notes.</p>
+  <div class="foot"><button class="btn" data-act="rehearse">Rehearse</button><button class="btn hot" data-act="start">Start walkthrough</button></div>`;
+}
+
+function segMode(){const m=S.cur.mode;return `<span class="seg" role="group" aria-label="Room mode"><button data-act="mode" data-m="room" aria-pressed="${m==='room'}">Open room</button><button data-act="mode" data-m="head" aria-pressed="${m==='head'}">Headphones</button></span>`}
+
+function qsFor(id){return S.cur.questions.filter(q=>q.pointId===id)}
+function vLivePoint(pt,carry){
+  const qs=qsFor(pt.id),just=S.just[pt.id]&&Date.now()-S.just[pt.id]<4000;
+  const skipped=pt.must&&!pt.covered&&pageOf(pt.id)<S.maxPage&&pageOf(pt.id)!==S.page;
+  return `<div class="pt ${pt.must?'must':''} ${just?'just':''} ${skipped&&!carry?'skipped':''}"><button class="cue" data-act="detail" data-id="${esc(pt.id)}">${esc(pt.cue)}${carry?` <span class="small mute">· ${esc(S.cur.pages[pageOf(pt.id)].name)}</span>`:''}</button>
+    <span class="acts">${qs.length?`<span class="qc">${qs.length}?</span>`:''}${S.cur.mode==='head'?`<button class="ic" data-act="q" data-id="${esc(pt.id)}" aria-label="Add a question to this point">?</button>`:''}
+    <button class="ic ${just?'ok':''}" data-act="cover" data-id="${esc(pt.id)}" aria-label="Mark as covered">✓</button></span></div>
+    ${S.detail.has(pt.id)?vPointDetail(pt,false)+(qs.length?`<ul class="qlist">${qs.map(q=>`<li><small>${clock(q.at)}</small>${esc(q.text)}</li>`).join('')}</ul>`:''):''}`;
+}
+
+function vLive(){
+  const c=S.cur,pages=c.pages;
+  const carry=pages.flatMap((p,pi)=>pi<S.maxPage&&pi!==S.page?p.points.filter(pt=>pt.must&&!pt.covered):[]);
+  const last=S.partial||(S.finals.length?S.finals.at(-1).text:'');
+  return `<div class="bar"><span class="live-dot ${S.listening?'on':''}"><i></i>${S.listening?'Listening':S.dict?'Paused':'Manual'} · ${clock(elapsed())}${c.slot?' / '+esc(c.slot)+':00':''}</span><span class="grow"></span>${segMode()}<button class="btn sm solid" data-act="stop">${S.rehearse?'End rehearsal':'Finish'}</button></div>
+  ${S.rehearse?'<div class="banner">Rehearsal. Nothing is kept as covered. When a point you said isn\'t detected, press ✓ and it learns the words you used.</div>':''}
+  ${S.resume?'<div class="banner"><span>Listening stopped.</span><button class="btn sm hot" data-act="resume">Resume</button></div>':''}
+  ${!S.dict?'<div class="banner">Listening isn\'t available in this window. Open this page in the Claude desktop app or Chrome. You can still mark points by hand.</div>':''}
+  <div class="screens">${pages.map((p,pi)=>{const t=p.points.length,cv=p.points.filter(x=>x.covered).length,miss=pi<S.maxPage&&pi!==S.page&&p.points.some(x=>x.must&&!x.covered);
+    return `<button class="${t&&cv===t?'done':cv?'part':''} ${pi===S.page?'cur':''} ${miss?'miss':''}" data-act="page" data-i="${pi}" aria-label="${esc(p.name)}, ${cv} of ${t} covered">${pi+1}</button>`}).join('')}</div>
+  <div class="heard">${last?'Heard: '+esc(last):''}</div>
+  ${carry.length?`<div class="carry"><h3>Still to cover · ${carry.length}</h3>${carry.map(pt=>vLivePoint(pt,true)).join('')}</div>`:''}
+  ${pages.map((p,pi)=>vLivePage(p,pi)).join('')}`;
+}
+function vLivePage(p,pi){
+  const t=p.points.length,cv=p.points.filter(x=>x.covered).length,isOpen=pi===S.page||S.open.has(pi);
+  const miss=p.points.some(x=>x.must&&!x.covered)&&pi<S.maxPage&&pi!==S.page;
+  const head=`<button class="pg-h" data-act="${pi===S.page?'noop':'toggle'}" data-i="${pi}"><span class="n">${pi+1}</span><span class="nm">${esc(p.name)}</span><span class="ct ${miss?'miss':''}">${cv}/${t}</span></button>`;
+  if(!isOpen)return `<div class="page">${head}</div>`;
+  const now=Date.now();
+  const showing=p.points.filter(pt=>!pt.covered||(S.just[pt.id]&&now-S.just[pt.id]<4000));
+  const folded=p.points.filter(pt=>pt.covered&&!(S.just[pt.id]&&now-S.just[pt.id]<4000));
+  return `<div class="page open">${head}<div class="pts">${pi===S.page&&pi!==S.maxPage&&S.maxPage>pi?'':''}${showing.map(pt=>vLivePoint(pt,false)).join('')||'<p class="small mute" style="padding:4px 8px 4px 30px">All points on this page are covered.</p>'}
+    ${folded.length?`<button class="fold" data-act="fold" data-i="${pi}">${S.fold.has(pi)?'Hide':'Show'} ${folded.length} covered</button>`:''}
+    ${S.fold.has(pi)?folded.map(pt=>`<div class="pt folded"><span class="cue">${esc(pt.cue)}</span><button class="undo" data-act="uncover" data-id="${esc(pt.id)}">Undo</button></div>`).join(''):''}
+    ${pi===S.page&&pi<S.cur.pages.length-1?`<button class="addpt" data-act="page" data-i="${pi+1}">Next page: ${esc(S.cur.pages[pi+1].name)} →</button>`:''}</div></div>`;
+}
+
+function vDone(){
+  const c=S.cur,n=counts(c),pts=allPts();
+  const mustMiss=pts.filter(x=>x.pt.must&&!x.pt.covered),optMiss=pts.filter(x=>!x.pt.must&&!x.pt.covered);
+  const qByPt=c.questions.reduce((m,q)=>{(m[q.pointId||'none']=m[q.pointId||'none']||[]).push(q);return m},{});
+  const reh=S.rehearseDone;
+  const dur=reh?clock(S.rehDuration||0):c.duration?clock(c.duration):'—';
+  const done=c.status==='done';
+  return `<div class="top"><h2>${reh?'Rehearsal results':esc(c.title)}</h2><a href="#" data-act="home">All sessions</a></div>
+  ${reh?`<p class="small mute" style="margin:10px 0 0">${esc(c.title)} · not saved. Keywords learned during the rehearsal are kept.</p>`:''}
+  <div class="stats"><div class="stat"><b>${n.cov}/${n.total}</b><span>Points covered</span></div><div class="stat ${n.mustMiss?'hot':''}"><b>${n.mustMiss}</b><span>Must-say missed</span></div>
+  <div class="stat"><b>${c.questions.length}</b><span>Questions</span></div><div class="stat"><b>${dur}</b><span>Duration</span></div></div>
+  <div class="sec"><h3>Missed must-say points</h3>${mustMiss.length?mustMiss.map(x=>`<div class="sum-pt"><small>${esc(c.pages[x.pi].name)}</small>${esc(x.pt.cue)}</div>`).join(''):'<p class="mute small">None. Every must-say point was covered.</p>'}</div>
+  <div class="sec"><h3>Questions by point</h3>${c.questions.length?Object.entries(qByPt).map(([pid,qs])=>{const pt=pid==='none'?null:findPt(pid);
+    return `<div class="sum-pt"><small>${pt?esc(c.pages[pageOf(pid)].name)+' · '+esc(pt.cue):'General'}</small><ul class="qlist" style="margin:6px 0 0">${qs.map(q=>`<li><small>${clock(q.at)}${q.src==='manual'?' · added':q.src==='meeting'?' · meeting':''}</small>${esc(q.text)}</li>`).join('')}</ul></div>`}).join(''):'<p class="mute small">No questions were captured.</p>'}</div>
+  ${optMiss.length?`<details class="sec"><summary style="cursor:pointer;font-weight:600;font-size:14px;min-height:36px">Missed optional points · ${optMiss.length}</summary>${optMiss.map(x=>`<div class="sum-pt"><small>${esc(c.pages[x.pi].name)}</small>${esc(x.pt.cue)}</div>`).join('')}</details>`:''}
+  ${(()=>{const cov=pts.filter(x=>x.pt.covered);return cov.length?`<details class="sec"><summary style="cursor:pointer;font-weight:600;font-size:14px;min-height:36px">Covered points · ${cov.length}</summary>${cov.map(x=>`<div class="sum-pt"><small>${esc(c.pages[x.pi].name)} · ${x.pt.covered==='manual'?'marked by hand':x.pt.covered==='transcript'?'found in transcript':'detected'}</small>${esc(x.pt.cue)}</div>`).join('')}</details>`:''})()}
+  ${reh?`<div class="foot"><button class="btn" data-act="endreh">Back to points</button><button class="btn hot" data-act="start">Start walkthrough</button></div>`:`
+  <div class="sec cta"><h3>Add the meeting transcript</h3><p class="small mute" style="margin:0 0 8px">Paste a transcript from Granola, Gemini, Zoom or Teams. Claude uses it to re-check which points you covered and to find questions the mic missed.</p>
+    ${S.meetingSaved||c.meetingTranscript?'<p class="small"><b>Meeting transcript added.</b> In your Claude project, ask Claude to re-check this walkthrough.</p>':`<textarea id="meet" placeholder="Paste the transcript here"></textarea><div style="margin-top:8px"><button class="btn sm" data-act="meet">Add transcript</button></div>`}</div>
+  ${done?`<div class="sec cta"><h3>Saved</h3><p class="small" style="margin:0">Back in your Claude project, ask Claude to refine the points for next time or draft the follow-up message.</p></div>
+    <div class="foot"><button class="btn" data-act="again">Run again</button></div>`:
+  `<div class="sec cta"><h3>Save this session?</h3><p class="small mute" style="margin:0 0 6px">The summary and questions are saved. The full transcript is optional.</p>
+    <label class="check"><input type="checkbox" id="savetx" ${S.saveTranscript?'checked':''}> Also save the full transcript (${S.finals.length} phrases)</label></div>
+  <div class="foot"><button class="btn" data-act="discard">Discard results</button><button class="btn hot" data-act="save">Save session</button></div>`}`}`;
+}
+
+function render(){
+  const y=window.scrollY;
+  app.innerHTML=S.view==='home'?vHome():S.view==='review'?vReview():S.view==='live'?vLive():vDone();
+  if(S.view==='live'||S.view==='review')window.scrollTo(0,y);
+  if(S.editing){const el=app.querySelector('[data-cue]');if(el){el.focus();el.select()}}
+}
+setInterval(()=>{if(S.view==='live'){const el=app.querySelector('.live-dot');if(el)el.lastChild.textContent=(S.listening?'Listening':S.dict?'Paused':'Manual')+' · '+clock(elapsed())+(S.cur.slot?' / '+S.cur.slot+':00':'')}},1000);
+
+/* ---------- navigation ---------- */
+function openSession(id){
+  const s=S.sessions.find(x=>x.id===id);if(!s)return;
+  S.cur=normalise(id,s);S.detail.clear();S.open.clear();S.fold.clear();S.just={};S.editing=null;S.saved=false;S.meetingSaved=false;
+  S.view=S.cur.status==='ended'||S.cur.status==='done'?'done':'review';
+  if(S.cur.status==='live'){S.view='review';note('This session was interrupted. Its progress is kept; press Start to continue.')}
+  if(location.hash!=='#s-'+id)history.replaceState(null,'','#s-'+id);
+  render();window.scrollTo(0,0);
+}
+function goHome(){if(S.cur&&(S.rehearse||S.rehearseDone)){stopListening();clearRehearsal()}clearTimeout(saveT);if(S.cur)flush();S.view='home';S.cur=null;history.replaceState(null,'',location.pathname+location.search);note('');render()}
+
+function clearRehearsal(){
+  if(!S.rehearseDone&&!S.rehearse)return;
+  S.cur.pages.forEach(p=>p.points.forEach(pt=>{pt.covered=null;delete pt.at}));S.cur.questions=S.cur.questions.slice(0,S.qBefore);
+  S.rehearse=false;S.rehearseDone=false;
+}
+function begin(rehearse){
+  clearRehearsal();
+  S.rehearse=rehearse;S.view='live';S.page=0;S.maxPage=0;S.finals=[];S.partial='';S.just={};S.open.clear();S.fold.clear();S.detail.clear();S.resume=false;
+  S.startAt=Date.now();S.qBefore=S.cur.questions.length;S.lastMove=null;S.pendingMove=0;S.qPending=0;
+  const prog=S.cur.pages.findIndex(p=>p.points.some(pt=>!pt.covered));if(!rehearse&&prog>0){S.page=prog;S.maxPage=prog}
+  if(!rehearse){S.cur.status='live';save()}
+  render();window.scrollTo(0,0);
+}
+function finish(){
+  stopListening();
+  if(S.rehearse){S.rehDuration=Math.round(elapsed());S.rehearse=false;S.rehearseDone=true;S.view='done';save();render();window.scrollTo(0,0);return}
+  S.cur.status='ended';S.cur.duration=Math.round(elapsed());S.view='done';save();render();window.scrollTo(0,0);
+}
+
+/* ---------- events ---------- */
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,id=b.dataset.id,c=S.cur;
+  if(b.tagName==='A')e.preventDefault();
+  if(a==='start'||a==='rehearse'||a==='resume'){startListening()} // must run first, straight from the click
+  switch(a){
+    case 'openS':openSession(id);break;
+    case 'home':goHome();break;
+    case 'detail':S.detail.has(id)?S.detail.delete(id):S.detail.add(id);render();break;
+    case 'must':{const pt=findPt(id);pt.must=!pt.must;render();save();break}
+    case 'edit':S.editing=id;render();break;
+    case 'up':{const pi=pageOf(id),arr=c.pages[pi].points,i=arr.findIndex(p=>p.id===id);if(i>0){[arr[i-1],arr[i]]=[arr[i],arr[i-1]];render();save()}break}
+    case 'del':{const pi=pageOf(id);c.pages[pi].points=c.pages[pi].points.filter(p=>p.id!==id);render();save();break}
+    case 'add':{const pt={id:uid(),cue:'',must:false,keywords:[],detail:{},covered:null};c.pages[+b.dataset.page].points.push(pt);S.editing=pt.id;render();break}
+    case 'mode':c.mode=b.dataset.m;render();save();break;
+    case 'start':note('');begin(false);break;
+    case 'rehearse':note('');begin(true);break;
+    case 'resume':S.resume=false;render();break;
+    case 'stop':finish();break;
+    case 'endreh':clearRehearsal();S.view='review';save();render();window.scrollTo(0,0);break;
+    case 'page':goPage(+b.dataset.i,false);render();break;
+    case 'toggle':{const i=+b.dataset.i;S.open.has(i)?S.open.delete(i):S.open.add(i);render();break}
+    case 'cover':cover(id,'manual');break;
+    case 'uncover':uncover(id);break;
+    case 'fold':{const i=+b.dataset.i;S.fold.has(i)?S.fold.delete(i):S.fold.add(i);render();break}
+    case 'q':{const txt=S.finals.slice(-2).map(f=>f.text).join(' ')||'Question flagged (no transcript)';addQ(txt,'manual',id);note('Question added to “'+findPt(id).cue+'”');break}
+    case 'meet':{const t=(document.getElementById('meet')?.value||'').trim();if(!t){note('Paste a transcript first.');break}
+      saveText('meeting',t).then(()=>{c.meetingTranscript=true;S.meetingSaved=true;save();render();note('')}).catch(err=>note('Could not save the transcript: '+(err&&err.message||err)));break}
+    case 'save':{S.saveTranscript=!!document.getElementById('savetx')?.checked;c.status='done';c.savedAt=new Date().toISOString();
+      if(S.saveTranscript&&S.finals.length){c.liveTranscript=true;saveText('live',S.finals.map(f=>clock(f.at)+' '+f.text).join('\n')).catch(err=>note('Transcript not saved: '+(err&&err.message||err)))}
+      save();render();break}
+    case 'discard':c.pages.forEach(p=>p.points.forEach(pt=>{pt.covered=null;delete pt.at}));c.questions=[];c.status='draft';delete c.duration;save();S.view='review';note('Results discarded. The talking points are unchanged.');render();break;
+    case 'again':c.pages.forEach(p=>p.points.forEach(pt=>{pt.covered=null;delete pt.at}));c.questions=[];c.status='draft';delete c.duration;delete c.meetingTranscript;delete c.liveTranscript;save();S.view='review';render();break;
+  }
+});
+app.addEventListener('change',e=>{
+  const kw=e.target.dataset.kw;if(kw){const pt=findPt(kw);pt.keywords=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);save()}
+});
+function commitCue(el){const pt=findPt(el.dataset.cue);if(!pt)return;const v=el.value.trim();S.editing=null;
+  if(!v){const pi=pageOf(pt.id);S.cur.pages[pi].points=S.cur.pages[pi].points.filter(p=>p.id!==pt.id)}else pt.cue=v;render();save()}
+app.addEventListener('keydown',e=>{if(e.target.dataset.cue){if(e.key==='Enter'){e.preventDefault();commitCue(e.target)}if(e.key==='Escape'){S.editing=null;render()}}});
+app.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.cue&&S.editing)commitCue(e.target)});
+window.addEventListener('hashchange',()=>{const m=location.hash.match(/^#s-([A-Za-z0-9-]+)$/);if(m&&S.loaded&&(!S.cur||S.cur.id!==m[1]))openSession(m[1])});
+
+/* ---------- boot ---------- */
+render();
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const timer=setTimeout(()=>{if(!S.loaded){S.loaded=true;note('Your sessions are taking a while to load. Check that you are signed in to Claude.');render()}},10000);
+use('db').then(db=>{
+  S.db=db;
+  if(!db){clearTimeout(timer);S.loaded=true;note('Saved sessions are not available in this view. Open the page while signed in to Claude.');render();return}
+  db.collection('sessions').onSnapshot(snap=>{
+    clearTimeout(timer);
+    S.sessions=snap.docs.map(d=>normalise(d.id||(d.ref&&d.ref.id),d.data()));
+    const first=!S.loaded;S.loaded=true;
+    if(S.cur&&S.view!=='live'&&Date.now()-S.localEditAt>4000){const fresh=S.sessions.find(s=>s.id===S.cur.id);if(fresh&&S.view==='review'&&!S.editing)S.cur=normalise(fresh.id,fresh)}
+    if(first){const m=location.hash.match(/^#s-([A-Za-z0-9-]+)$/);if(m&&S.sessions.some(s=>s.id===m[1])){openSession(m[1]);return}}
+    if(S.view==='home'||S.view==='review')render();
+  },err=>{clearTimeout(timer);S.loaded=true;note('Could not load sessions: '+(err&&err.message||err));render()});
+});
+use('dictation').then(d=>{
+  S.dict=d;if(!d){if(S.view==='live')render();return}
+  d.onPartial(({text})=>{S.partial=text||'';const h=app.querySelector('.heard');if(h)h.textContent=S.partial?'Heard: '+S.partial:''});
+  d.onFinal(({text})=>{S.partial='';onFinal(text)});
+  d.onState(({state,reason})=>{
+    if(state==='listening'){S.listening=true;S.resume=false}
+    else if(state==='idle'){S.listening=false;if(S.view==='live'&&reason&&reason!=='stopped'&&reason!=='viewer_stopped')S.resume=true}
+    if(S.view==='live')render();
+  });
+  if(S.view==='live')render();
+});
+}
+</script>
+</body>
+</html>

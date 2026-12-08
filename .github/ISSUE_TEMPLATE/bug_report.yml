@@ -1,0 +1,54 @@
+name: Bug report
+description: A skill broke, or did something it shouldn't.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please don't paste anything confidential: client names, private links, transcripts or personal data.
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options:
+        - design-kickoff
+        - designer-job-search
+        - prototype-walkthrough
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where were you using it?
+      options:
+        - Claude desktop app
+        - Claude on the web
+        - Claude mobile app
+        - Claude Code
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+      placeholder: |
+        I said "let's move on to the dashboard" during a walkthrough. I expected the companion to open the Dashboard page, but it stayed on Sign-up.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: If you can, the steps that make it happen again.
+      placeholder: |
+        1.
+        2.
+        3.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else
+      description: Drag images here. Hide anything private first.
